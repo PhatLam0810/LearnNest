@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native-web';
-import { Button, Checkbox, Input, Select } from 'antd';
+import { Button, Checkbox, Collapse, Input, Select } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@components/AppIcon';
 import type { DraftQuestion, QuestionType } from '~mdAdmin/redux/RTKQuery/type';
 import {
@@ -28,6 +28,9 @@ export interface QuestionDraft {
   questionText: string;
   answers: AnswerDraft[];
   explanation: string;
+  passage?: string;
+  audioUrl?: string;
+  imageUrl?: string;
   bankItemId?: string;
 }
 
@@ -271,6 +274,46 @@ const QuestionListEditor: React.FC<Props> = ({
               <Text style={styles.errorText}>{errors[q.key]}</Text>
             )}
 
+            <Collapse
+              size="small"
+              ghost
+              defaultActiveKey={
+                q.passage || q.audioUrl || q.imageUrl ? ['media'] : []
+              }
+              items={[
+                {
+                  key: 'media',
+                  label:
+                    'Đoạn văn / âm thanh / hình (TOEIC, IELTS - không bắt buộc)',
+                  children: (
+                    <View style={{ gap: 8 }}>
+                      <Input.TextArea
+                        value={q.passage}
+                        placeholder="Đoạn văn hoặc hội thoại dùng chung (các câu liền nhau trùng đoạn văn chỉ hiện 1 lần)"
+                        rows={3}
+                        onChange={e =>
+                          patchQuestion(q.key, { passage: e.target.value })
+                        }
+                      />
+                      <Input
+                        value={q.audioUrl}
+                        placeholder="Link âm thanh (https://... hoặc /practice-media/...)"
+                        onChange={e =>
+                          patchQuestion(q.key, { audioUrl: e.target.value })
+                        }
+                      />
+                      <Input
+                        value={q.imageUrl}
+                        placeholder="Link hình (https://... hoặc /practice-media/...)"
+                        onChange={e =>
+                          patchQuestion(q.key, { imageUrl: e.target.value })
+                        }
+                      />
+                    </View>
+                  ),
+                },
+              ]}
+            />
             <Input.TextArea
               value={q.explanation}
               placeholder="Giải thích (hiện cho học viên sau khi nộp bài, không bắt buộc)"

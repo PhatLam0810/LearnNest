@@ -80,6 +80,9 @@ const QuizBuilderModal: React.FC<QuizBuilderModalProps> = ({
           questionText: q.questionText,
           answers: q.answers,
           explanation: q.explanation || '',
+          passage: q.passage,
+          audioUrl: q.audioUrl,
+          imageUrl: q.imageUrl,
         })),
       );
     } else {
@@ -132,6 +135,9 @@ const QuizBuilderModal: React.FC<QuizBuilderModalProps> = ({
         questionText: q.questionText,
         answers: q.answers,
         explanation: q.explanation || undefined,
+        passage: q.passage || undefined,
+        audioUrl: q.audioUrl?.trim() || undefined,
+        imageUrl: q.imageUrl?.trim() || undefined,
         bankItemId: q.bankItemId,
       })),
       timeLimitMinutes: values.timeLimitMinutes,

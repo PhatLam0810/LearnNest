@@ -241,6 +241,9 @@ function toDraft(item: QuestionBankItem) {
     questionText: item.questionText,
     answers: item.answers,
     explanation: item.explanation || '',
+    passage: item.passage,
+    audioUrl: item.audioUrl,
+    imageUrl: item.imageUrl,
     bankItemId: item._id,
   };
 }

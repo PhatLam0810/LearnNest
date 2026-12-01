@@ -530,6 +530,9 @@ export interface PlayQuestion {
   index: number;
   type: PlayQuestionType;
   questionText: string;
+  passage?: string;
+  audioUrl?: string;
+  imageUrl?: string;
   blanks?: number;
   answers: PlayAnswer[];
 }

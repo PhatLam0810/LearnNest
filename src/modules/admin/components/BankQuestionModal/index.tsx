@@ -79,6 +79,9 @@ const BankQuestionModal: React.FC<Props> = ({
       questionText: q.questionText,
       answers: q.answers,
       explanation: q.explanation || undefined,
+      passage: q.passage || undefined,
+      audioUrl: q.audioUrl?.trim() || undefined,
+      imageUrl: q.imageUrl?.trim() || undefined,
     }));
     try {
       if (editing) {

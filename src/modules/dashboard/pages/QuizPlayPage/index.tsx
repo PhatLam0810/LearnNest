@@ -234,11 +234,42 @@ const QuizPlayPage: React.FC = () => {
               const r = responses[q.index];
               const review = reviewByIndex.get(q.index);
               const locked = !!result;
+              // Nhóm câu (TOEIC Part 3/4/6/7...) dùng chung đoạn văn/âm thanh/
+              // hình: chỉ hiện ở câu đầu nhóm.
+              const prev = quiz.questions[pos - 1];
+              const showPassage = q.passage && q.passage !== prev?.passage;
+              const showAudio = q.audioUrl && q.audioUrl !== prev?.audioUrl;
+              const showImage = q.imageUrl && q.imageUrl !== prev?.imageUrl;
               return (
                 <View
                   key={q.index}
                   {...({ nativeID: `quiz-q-${pos}` } as object)}
                   style={{ ...styles.card, ...styles.cardAnchor }}>
+                  {showImage && (
+                    <img
+                      src={q.imageUrl}
+                      alt={`Hình cho câu ${pos + 1}`}
+                      loading="lazy"
+                      style={{
+                        maxWidth: '100%',
+                        maxHeight: 360,
+                        borderRadius: 12,
+                        alignSelf: 'flex-start',
+                      }}
+                    />
+                  )}
+                  {showAudio && (
+                    <audio
+                      controls
+                      preload="none"
+                      src={q.audioUrl}
+                      aria-label={`Âm thanh cho câu ${pos + 1}`}
+                      style={{ width: '100%' }}
+                    />
+                  )}
+                  {showPassage && (
+                    <Text style={styles.passage}>{q.passage}</Text>
+                  )}
                   <View style={styles.qHeader}>
                     <Text style={styles.qIndex}>{pos + 1}</Text>
                     {q.type !== 'dragdrop' && (

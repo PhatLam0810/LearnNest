@@ -422,6 +422,10 @@ export interface QuizQuestion {
   questionText: string;
   answers: QuizAnswer[];
   explanation?: string;
+  // Đoạn văn/hội thoại dùng chung, âm thanh (Listening), hình (TOEIC Part 1).
+  passage?: string;
+  audioUrl?: string;
+  imageUrl?: string;
   // Chỉ có ý nghĩa lúc GỬI lên BE (chèn từ ngân hàng câu hỏi) - BE dùng để
   // tăng usageCount thay vì tạo bản ghi bank mới trùng nội dung. Không có ở
   // dữ liệu đọc về từ 1 Quiz đã lưu.
@@ -479,6 +483,10 @@ export interface QuestionBankItem {
   questionText: string;
   answers: QuizAnswer[];
   explanation?: string;
+  // Đoạn văn/hội thoại dùng chung, âm thanh (Listening), hình (TOEIC Part 1).
+  passage?: string;
+  audioUrl?: string;
+  imageUrl?: string;
   libraryId?: string | { _id: string; title: string };
   usageCount: number;
   createdAt: string;
