@@ -540,6 +540,8 @@ export interface PlayQuestion {
 export interface PlayQuiz {
   _id: string;
   title: string;
+  // Mục luyện tập (toeic, ai...) - thoát bài thì về đúng tab đó.
+  subject?: string | null;
   timeLimitMinutes: number | null;
   passThresholdPercent: number;
   maxAttempts: number | null;

@@ -61,9 +61,12 @@ const styles = StyleSheet.create({
     maxHeight: 'calc(100vh - 104px)',
     overflowY: 'auto',
   },
+  // Khung theo tỉ lệ 21:9 (trước cố định cao 240px nên ảnh bị cắt quá nhiều
+  // ở màn rộng). Ảnh bìa nên làm 16:9, chủ thể ở giữa.
   cover: {
     position: 'relative',
-    height: 240,
+    width: '100%',
+    aspectRatio: '21 / 9',
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     borderBottomLeftRadius: 16,

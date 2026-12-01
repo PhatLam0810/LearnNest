@@ -516,7 +516,10 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
         }}>
         <View style={styles.column}>
           <View style={styles.cover}>
-            <LessonThumbnail thumbnail={lessonDetail.thumbnail} />
+            <LessonThumbnail
+              thumbnail={lessonDetail.thumbnail}
+              sizes="(max-width: 768px) 100vw, 1200px"
+            />
           </View>
           <View style={styles.headerBlock}>
             <Text style={isMobile ? styles.titleMobile : styles.title}>

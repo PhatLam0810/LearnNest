@@ -55,12 +55,22 @@ const QuizPlayPage: React.FC = () => {
     ? quiz.maxAttempts - quiz.attemptsUsed
     : null;
   const outOfAttempts = attemptsLeft !== null && attemptsLeft <= 0;
+  // Thoát bài thì về đúng tab Luyện tập của bài (TOEIC, AI...), không về MOS.
+  const practiceUrl = quiz?.subject
+    ? `/dashboard/practice?mode=${quiz.subject}`
+    : '/dashboard/practice';
   // Đang làm bài (chưa nộp) thì rời trang phải xác nhận, giống đề thi thử MOS.
   const exitGuard = useExamExitGuard(
     !!quiz && !result && !outOfAttempts,
     quizId,
-    '/dashboard/practice',
+    practiceUrl,
   );
+  // Bài nghe dùng 1 file audio dài cho cả bài: trình phát dính trên đầu để
+  // tạm dừng/tua lại khi cuộn xuống câu dưới.
+  const audioUrls = [
+    ...new Set((quiz?.questions ?? []).map(q => q.audioUrl).filter(Boolean)),
+  ];
+  const sharedAudio = audioUrls.length === 1 ? audioUrls[0] : null;
 
   // Mỗi lần có đề mới (vào trang / làm lại) thì đặt lại bài làm + đồng hồ.
   useEffect(() => {
@@ -168,9 +178,7 @@ const QuizPlayPage: React.FC = () => {
       <View
         style={styles.backButton}
         {...asButton(
-          inProgress
-            ? exitGuard.requestExit
-            : () => router.push('/dashboard/practice'),
+          inProgress ? exitGuard.requestExit : () => router.push(practiceUrl),
           inProgress ? 'Thoát bài làm' : 'Quay lại',
         )}>
         <Text style={styles.backButtonText}>
@@ -229,6 +237,18 @@ const QuizPlayPage: React.FC = () => {
           ...(isDesktop ? null : styles.layoutStack),
         }}>
         <View style={styles.main}>
+          {sharedAudio && !outOfAttempts && (
+            <View style={styles.audioBar}>
+              <Text style={styles.audioBarLabel}>Bài nghe</Text>
+              <audio
+                controls
+                preload="metadata"
+                src={sharedAudio}
+                aria-label="Âm thanh bài nghe"
+                style={{ flex: 1, minWidth: 0, height: 40 }}
+              />
+            </View>
+          )}
           {!outOfAttempts &&
             quiz.questions.map((q, pos) => {
               const r = responses[q.index];
@@ -238,7 +258,10 @@ const QuizPlayPage: React.FC = () => {
               // hình: chỉ hiện ở câu đầu nhóm.
               const prev = quiz.questions[pos - 1];
               const showPassage = q.passage && q.passage !== prev?.passage;
-              const showAudio = q.audioUrl && q.audioUrl !== prev?.audioUrl;
+              const showAudio =
+                q.audioUrl &&
+                q.audioUrl !== sharedAudio &&
+                q.audioUrl !== prev?.audioUrl;
               const showImage = q.imageUrl && q.imageUrl !== prev?.imageUrl;
               return (
                 <View
