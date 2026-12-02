@@ -18,6 +18,7 @@ import ExamSidebar, {
 } from '~mdDashboard/components/ExamSidebar';
 import { messageApi } from '@hooks';
 import { dashboardQuery } from '~mdDashboard/redux';
+import { usePremium } from '@/modules/premium/usePremium';
 import type {
   PlayQuestion,
   QuestionResponse,
@@ -54,10 +55,12 @@ const QuizPlayPage: React.FC = () => {
     data: quiz,
     isFetching,
     isError,
+    error,
     refetch,
   } = dashboardQuery.useGetPlayQuizQuery(quizId, {
     refetchOnMountOrArgChange: true,
   });
+  const { openUpgrade } = usePremium();
   const [submitQuiz, { isLoading: isSubmitting }] =
     dashboardQuery.useSubmitPlayQuizMutation();
   const [responses, setResponses] = useState<Responses>({});
@@ -249,12 +252,23 @@ const QuizPlayPage: React.FC = () => {
     );
   }
   if (isError || !quiz) {
+    const premiumLocked = (error as { status?: number })?.status === 403;
     return (
       <View style={styles.page}>
         <View style={styles.centered}>
-          <Text style={styles.meta}>Không tải được bài tập này.</Text>
-          <AppButton style={styles.button} onClick={() => refetch()}>
-            Thử lại
+          <Text style={styles.meta}>
+            {premiumLocked
+              ? 'Đề này dành cho thành viên Premium.'
+              : 'Không tải được bài tập này.'}
+          </Text>
+          <AppButton
+            style={styles.button}
+            onClick={() =>
+              premiumLocked
+                ? openUpgrade('Đề này dành cho thành viên Premium.')
+                : refetch()
+            }>
+            {premiumLocked ? 'Nâng cấp Premium' : 'Thử lại'}
           </AppButton>
         </View>
       </View>

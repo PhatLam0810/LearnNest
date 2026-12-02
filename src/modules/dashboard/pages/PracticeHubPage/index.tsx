@@ -12,6 +12,7 @@ import {
   MOS_TAB,
   PracticeHubTab,
 } from '~mdDashboard/constants/practiceSubjects';
+import PremiumGate from '@components/PremiumGate';
 import PracticeListPage from '../PracticeListPage';
 import styles from './styles';
 
@@ -44,7 +45,9 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
     });
   const open = (id: string) => router.push(`/dashboard/quiz/${id}`);
   const quizzes = data ?? [];
-  const retry = quizzes.filter(q => q.attemptsUsed > 0 && !q.passed);
+  const retry = quizzes.filter(
+    q => q.attemptsUsed > 0 && !q.passed && !q.locked,
+  );
   const exams = quizzes.filter(q => q.timeLimitMinutes);
   const kw = keyword.trim().toLowerCase();
   const practice = quizzes.filter(
@@ -108,33 +111,38 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
                 {exams.map(q => {
                   const m = quizMeta(q);
                   return (
-                    <div key={q._id} className="practice-task-card">
-                      <div className="practice-task-card-topbar">
-                        <Tag color="blue">{label}</Tag>
-                        <StatusTag q={q} />
-                      </div>
-                      <h3 className="practice-task-title">{q.title}</h3>
-                      <div className="practice-mock-exam-meta">
-                        <span>
-                          <ClockCircleOutlined /> {q.timeLimitMinutes} phút
-                        </span>
-                        <span>{m.text}</span>
-                      </div>
-                      <Popconfirm
-                        title="Bắt đầu đề thi thử?"
-                        description="Đồng hồ bắt đầu chạy khi bạn vào làm bài (đề nhiều Part: sau khi chọn phần thi), hết giờ tự nộp. Tiếp tục?"
-                        okText="Bắt đầu"
-                        cancelText="Huỷ"
-                        disabled={m.exhausted}
-                        onConfirm={() => open(q._id)}>
-                        <Button
-                          type="primary"
+                    <PremiumGate
+                      key={q._id}
+                      locked={!!q.locked}
+                      message="Đề thi thử này dành cho thành viên Premium.">
+                      <div className="practice-task-card">
+                        <div className="practice-task-card-topbar">
+                          <Tag color="blue">{label}</Tag>
+                          <StatusTag q={q} />
+                        </div>
+                        <h3 className="practice-task-title">{q.title}</h3>
+                        <div className="practice-mock-exam-meta">
+                          <span>
+                            <ClockCircleOutlined /> {q.timeLimitMinutes} phút
+                          </span>
+                          <span>{m.text}</span>
+                        </div>
+                        <Popconfirm
+                          title="Bắt đầu đề thi thử?"
+                          description="Đồng hồ bắt đầu chạy khi bạn vào làm bài (đề nhiều Part: sau khi chọn phần thi), hết giờ tự nộp. Tiếp tục?"
+                          okText="Bắt đầu"
+                          cancelText="Huỷ"
                           disabled={m.exhausted}
-                          style={{ marginTop: 12 }}>
-                          {m.exhausted ? 'Hết lượt' : 'Bắt đầu'}
-                        </Button>
-                      </Popconfirm>
-                    </div>
+                          onConfirm={() => open(q._id)}>
+                          <Button
+                            type="primary"
+                            disabled={m.exhausted}
+                            style={{ marginTop: 12 }}>
+                            {m.exhausted ? 'Hết lượt' : 'Bắt đầu'}
+                          </Button>
+                        </Popconfirm>
+                      </div>
+                    </PremiumGate>
                   );
                 })}
               </div>

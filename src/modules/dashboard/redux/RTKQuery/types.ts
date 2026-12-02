@@ -562,6 +562,9 @@ export interface PlayQuizSummary {
   attemptsUsed: number;
   bestPercent: number | null;
   passed: boolean;
+  isPremium?: boolean;
+  // Đề Premium với tài khoản miễn phí (BE vẫn chặn khi mở/nộp).
+  locked?: boolean;
 }
 
 export interface QuestionResponse {
