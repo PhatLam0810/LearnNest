@@ -122,7 +122,7 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
                       </div>
                       <Popconfirm
                         title="Bắt đầu đề thi thử?"
-                        description="Sẽ tính giờ ngay từ lúc này, hết giờ tự nộp. Tiếp tục?"
+                        description="Đồng hồ bắt đầu chạy khi bạn vào làm bài (đề nhiều Part: sau khi chọn phần thi), hết giờ tự nộp. Tiếp tục?"
                         okText="Bắt đầu"
                         cancelText="Huỷ"
                         disabled={m.exhausted}
