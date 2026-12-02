@@ -71,6 +71,7 @@ const QuizPlayPage: React.FC = () => {
   // Đề nhiều Part (TOEIC): học viên chọn làm toàn bộ / Nghe / Đọc / từng Part
   // trước khi bắt đầu. null = chưa chọn.
   const [chosenParts, setChosenParts] = useState<number[] | null>(null);
+  const [page, setPage] = useState(0);
   const [draftParts, setDraftParts] = useState<number[]>([]);
   const allParts = useMemo(
     () =>
@@ -134,6 +135,7 @@ const QuizPlayPage: React.FC = () => {
     setResult(null);
     submitted.current = false;
     setChosenParts(null);
+    setPage(0);
     setDraftParts(allParts);
     // Đề chọn Part: đồng hồ chỉ chạy sau khi bấm Bắt đầu (xem startExam).
     setSecondsLeft(
@@ -147,6 +149,7 @@ const QuizPlayPage: React.FC = () => {
   const startExam = (parts: number[]) => {
     if (!quiz) return;
     setChosenParts(parts);
+    setPage(0);
     const count = quiz.questions.filter(
       q => q.part && parts.includes(q.part),
     ).length;
@@ -264,8 +267,26 @@ const QuizPlayPage: React.FC = () => {
   const inProgress = !result && !outOfAttempts;
   // Bài có đoạn đọc (Part 6/7) trên màn rộng: đoạn đọc bên trái, câu hỏi bên
   // phải, khung giờ/nộp bài chuyển lên thanh dính phía trên.
-  const split = isDesktop && visibleQuestions.some(q => q.passage);
+  const hasPassages = visibleQuestions.some(q => q.passage);
+  const split = isDesktop && hasPassages;
   type VQ = (typeof visibleQuestions)[number];
+  // Trang = [đầu, cuối) trong visibleQuestions.
+  const pages: [number, number][] = [];
+  for (let i = 0; i < visibleQuestions.length;) {
+    const p = visibleQuestions[i].passage;
+    let j = i + 1;
+    while (
+      j < visibleQuestions.length &&
+      (p ? visibleQuestions[j].passage === p : !visibleQuestions[j].passage)
+    )
+      j++;
+    pages.push([i, j]);
+    i = j;
+  }
+  const goPage = (n: number, then?: () => void) => {
+    setPage(n);
+    setTimeout(then ?? (() => window.scrollTo({ top: 0 })), 0);
+  };
   const sidebarEl = (
     <ExamSidebar
       timerLabel={
@@ -279,11 +300,15 @@ const QuizPlayPage: React.FC = () => {
         if (review) return review.correct ? 'correct' : 'wrong';
         return isAnswered(q, responses[q.index]) ? 'answered' : 'idle';
       })}
-      onJump={pos =>
-        document
-          .getElementById(`quiz-q-${pos}`)
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
+      onJump={pos => {
+        const scroll = () =>
+          document
+            .getElementById(`quiz-q-${pos}`)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const n = pages.findIndex(([a, b]) => pos >= a && pos < b);
+        if (hasPassages && n >= 0 && n !== page) goPage(n, scroll);
+        else scroll();
+      }}
       onSubmit={result ? undefined : () => handleSubmit()}
       submitting={isSubmitting}
       compact={!isDesktop || split}
@@ -643,22 +668,18 @@ const QuizPlayPage: React.FC = () => {
                     </React.Fragment>
                   );
                 };
-                if (!split) return visibleQuestions.map(renderQ);
-                // Gom các câu liền nhau cùng đoạn đọc thành 1 hàng 2 cột.
+                if (!hasPassages) return visibleQuestions.map(renderQ);
+                // Mỗi bài đọc (đoạn + các câu của nó) là 1 trang; các câu không
+                // có đoạn đọc liền nhau (Part 1-5) gom chung 1 trang.
+                const cur = pages[Math.min(page, pages.length - 1)];
                 const rows: ReactNode[] = [];
-                for (let i = 0; i < visibleQuestions.length;) {
+                {
+                  const i = cur[0];
                   const q = visibleQuestions[i];
-                  let j = i + 1;
-                  if (q.passage)
-                    while (
-                      j < visibleQuestions.length &&
-                      visibleQuestions[j].passage === q.passage
-                    )
-                      j++;
-                  const group = visibleQuestions.slice(i, j);
+                  const group = visibleQuestions.slice(cur[0], cur[1]);
                   const start = i;
                   rows.push(
-                    q.passage ? (
+                    split && q.passage ? (
                       <View key={q.index} style={styles.splitRow}>
                         <View
                           style={{
@@ -674,12 +695,29 @@ const QuizPlayPage: React.FC = () => {
                       </View>
                     ) : (
                       <React.Fragment key={q.index}>
-                        {renderQ(q, i)}
+                        {group.map((g, k) => renderQ(g, start + k))}
                       </React.Fragment>
                     ),
                   );
-                  i = j;
                 }
+                rows.push(
+                  <View key="nav" style={styles.actions}>
+                    <Button
+                      disabled={page <= 0}
+                      onClick={() => goPage(page - 1)}>
+                      Bài đọc trước
+                    </Button>
+                    <Text style={styles.meta}>
+                      {`Trang ${Math.min(page, pages.length - 1) + 1}/${pages.length}`}
+                    </Text>
+                    <Button
+                      type="primary"
+                      disabled={page >= pages.length - 1}
+                      onClick={() => goPage(page + 1)}>
+                      Tiếp tục
+                    </Button>
+                  </View>,
+                );
                 return rows;
               })()}
           </View>
