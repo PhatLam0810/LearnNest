@@ -192,12 +192,12 @@ export const dashboardQuery = baseQuery.injectEndpoints({
     }),
     submitPlayQuiz: builder.mutation<
       QuizSubmitResult,
-      { id: string; responses: QuestionResponse[] }
+      { id: string; responses: QuestionResponse[]; parts?: number[] }
     >({
-      query: ({ id, responses }) => ({
+      query: ({ id, responses, parts }) => ({
         url: `quiz-play/${id}/submit`,
         method: 'POST',
-        body: { responses },
+        body: { responses, parts },
       }),
       transformResponse: (res: AxiosResponse<any>) => res.data,
     }),

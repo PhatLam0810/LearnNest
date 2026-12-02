@@ -533,6 +533,9 @@ export interface PlayQuestion {
   passage?: string;
   audioUrl?: string;
   imageUrl?: string;
+  // TOEIC: Part 1-7 và giây bắt đầu trong file audio dài.
+  part?: number;
+  audioStart?: number;
   blanks?: number;
   answers: PlayAnswer[];
 }

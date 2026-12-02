@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native-web';
-import { Checkbox, Modal, Radio, Skeleton } from 'antd';
+import { Button, Checkbox, Modal, Radio, Skeleton } from 'antd';
 import { useParams, useRouter } from 'next/navigation';
 import AppButton from '@components/AppButton';
 import { useResponsive } from '@/styles/responsive';
@@ -30,6 +30,17 @@ const isAnswered = (q: PlayQuestion, r?: QuestionResponse) =>
     ? Object.keys(r?.placements ?? {}).length === (q.blanks ?? 0)
     : (r?.selected?.length ?? 0) > 0;
 
+const PART_LABEL: Record<number, string> = {
+  1: 'Part 1 – Mô tả tranh',
+  2: 'Part 2 – Hỏi và đáp',
+  3: 'Part 3 – Hội thoại',
+  4: 'Part 4 – Bài nói ngắn',
+  5: 'Part 5 – Hoàn thành câu',
+  6: 'Part 6 – Hoàn thành đoạn văn',
+  7: 'Part 7 – Đọc hiểu',
+};
+const LISTENING = [1, 2, 3, 4];
+
 const QuizPlayPage: React.FC = () => {
   const router = useRouter();
   const { quizId } = useParams<{ quizId: string }>();
@@ -50,6 +61,31 @@ const QuizPlayPage: React.FC = () => {
   const [elapsed, setElapsed] = useState(0);
   const { isDesktop } = useResponsive();
   const submitted = useRef(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  // Đề nhiều Part (TOEIC): học viên chọn làm toàn bộ / Nghe / Đọc / từng Part
+  // trước khi bắt đầu. null = chưa chọn.
+  const [chosenParts, setChosenParts] = useState<number[] | null>(null);
+  const [draftParts, setDraftParts] = useState<number[]>([]);
+  const allParts = useMemo(
+    () =>
+      [
+        ...new Set(
+          (quiz?.questions ?? []).map(q => q.part).filter(Boolean) as number[],
+        ),
+      ].sort((a, b) => a - b),
+    [quiz],
+  );
+  const needsChooser = allParts.length > 1;
+  const started = !needsChooser || chosenParts !== null;
+  const visibleQuestions = useMemo(
+    () =>
+      chosenParts
+        ? (quiz?.questions ?? []).filter(
+            q => q.part && chosenParts.includes(q.part),
+          )
+        : (quiz?.questions ?? []),
+    [quiz, chosenParts],
+  );
 
   const attemptsLeft = quiz?.maxAttempts
     ? quiz.maxAttempts - quiz.attemptsUsed
@@ -61,16 +97,29 @@ const QuizPlayPage: React.FC = () => {
     : '/dashboard/practice';
   // Đang làm bài (chưa nộp) thì rời trang phải xác nhận, giống đề thi thử MOS.
   const exitGuard = useExamExitGuard(
-    !!quiz && !result && !outOfAttempts,
+    !!quiz && started && !result && !outOfAttempts,
     quizId,
     practiceUrl,
   );
   // Bài nghe dùng 1 file audio dài cho cả bài: trình phát dính trên đầu để
   // tạm dừng/tua lại khi cuộn xuống câu dưới.
   const audioUrls = [
-    ...new Set((quiz?.questions ?? []).map(q => q.audioUrl).filter(Boolean)),
+    ...new Set(visibleQuestions.map(q => q.audioUrl).filter(Boolean)),
   ];
   const sharedAudio = audioUrls.length === 1 ? audioUrls[0] : null;
+  // Nút nhảy tới đầu từng Part nghe trong file audio dài.
+  const partJumps = LISTENING.flatMap(p => {
+    const first = visibleQuestions.find(
+      q => q.part === p && q.audioStart !== undefined,
+    );
+    return first ? [{ part: p, at: first.audioStart as number }] : [];
+  });
+  const seekTo = (sec: number) => {
+    const a = audioRef.current;
+    if (!a) return;
+    a.currentTime = sec;
+    a.play().catch(() => undefined);
+  };
 
   // Mỗi lần có đề mới (vào trang / làm lại) thì đặt lại bài làm + đồng hồ.
   useEffect(() => {
@@ -78,15 +127,45 @@ const QuizPlayPage: React.FC = () => {
     setResponses({});
     setResult(null);
     submitted.current = false;
-    setSecondsLeft(quiz.timeLimitMinutes ? quiz.timeLimitMinutes * 60 : null);
+    setChosenParts(null);
+    setDraftParts(allParts);
+    // Đề chọn Part: đồng hồ chỉ chạy sau khi bấm Bắt đầu (xem startExam).
+    setSecondsLeft(
+      quiz.timeLimitMinutes && !needsChooser
+        ? quiz.timeLimitMinutes * 60
+        : null,
+    );
     setElapsed(0);
   }, [quiz?._id, quiz?.attemptsUsed]);
 
+  const startExam = (parts: number[]) => {
+    if (!quiz) return;
+    setChosenParts(parts);
+    const count = quiz.questions.filter(
+      q => q.part && parts.includes(q.part),
+    ).length;
+    // Thời gian chia theo số câu đã chọn.
+    if (quiz.timeLimitMinutes) {
+      setSecondsLeft(
+        Math.ceil((quiz.timeLimitMinutes * 60 * count) / quiz.questions.length),
+      );
+    }
+    window.scrollTo({ top: 0 });
+  };
+
+  // Vào thẳng Part nghe đã chọn trong file audio dài.
   useEffect(() => {
-    if (!quiz || quiz.timeLimitMinutes || result) return;
+    if (chosenParts && partJumps[0] && audioRef.current) {
+      audioRef.current.currentTime = partJumps[0].at;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosenParts]);
+
+  useEffect(() => {
+    if (!quiz || quiz.timeLimitMinutes || result || !started) return;
     const t = setInterval(() => setElapsed(s => s + 1), 1000);
     return () => clearInterval(t);
-  }, [quiz, result]);
+  }, [quiz, result, started]);
 
   const setResponse = (index: number, patch: Partial<QuestionResponse>) =>
     setResponses(prev => ({
@@ -98,9 +177,16 @@ const QuizPlayPage: React.FC = () => {
     if (!quiz || submitted.current) return;
     submitted.current = true;
     try {
+      const partial =
+        chosenParts && chosenParts.length < allParts.length
+          ? chosenParts
+          : undefined;
       const res = await submitQuiz({
         id: quiz._id,
-        responses: Object.values(responses),
+        responses: Object.values(responses).filter(r =>
+          visibleQuestions.some(q => q.index === r.questionIndex),
+        ),
+        parts: partial,
       }).unwrap();
       setResult(res);
       if (auto) messageApi.info('Hết giờ, bài đã được nộp tự động');
@@ -152,9 +238,18 @@ const QuizPlayPage: React.FC = () => {
     );
   }
 
-  const answeredCount = quiz.questions.filter(q =>
+  const answeredCount = visibleQuestions.filter(q =>
     isAnswered(q, responses[q.index]),
   ).length;
+  const countOf = (parts: number[]) =>
+    quiz.questions.filter(q => q.part && parts.includes(q.part)).length;
+  const draftMinutes = quiz.timeLimitMinutes
+    ? Math.ceil(
+        (quiz.timeLimitMinutes * countOf(draftParts)) / quiz.questions.length,
+      )
+    : null;
+  const listeningParts = allParts.filter(p => LISTENING.includes(p));
+  const readingParts = allParts.filter(p => !LISTENING.includes(p));
 
   const inProgress = !result && !outOfAttempts;
   return (
@@ -189,7 +284,7 @@ const QuizPlayPage: React.FC = () => {
         {quiz.title}
       </Text>
       <Text style={styles.meta}>
-        {quiz.questions.length} câu · đạt từ {quiz.passThresholdPercent}%
+        {visibleQuestions.length} câu · đạt từ {quiz.passThresholdPercent}%
         {attemptsLeft !== null
           ? ` · còn ${Math.max(attemptsLeft, 0)} lượt`
           : ''}
@@ -231,208 +326,294 @@ const QuizPlayPage: React.FC = () => {
         </View>
       )}
 
-      <View
-        style={{
-          ...styles.layout,
-          ...(isDesktop ? null : styles.layoutStack),
-        }}>
-        <View style={styles.main}>
-          {sharedAudio && !outOfAttempts && (
-            <View style={styles.audioBar}>
-              <Text style={styles.audioBarLabel}>Bài nghe</Text>
-              <audio
-                controls
-                preload="metadata"
-                src={sharedAudio}
-                aria-label="Âm thanh bài nghe"
-                style={{ flex: 1, minWidth: 0, height: 40 }}
+      {!started && !outOfAttempts && (
+        <View style={styles.card}>
+          <Text style={styles.chooserTitle}>Chọn phần thi</Text>
+          <Text style={styles.meta}>
+            Làm toàn bộ đề như thi thật, hoặc chỉ luyện phần Nghe, phần Đọc hay
+            từng Part. Lượt làm 1 phần không tính vào điểm cao nhất của đề.
+          </Text>
+          <View style={styles.actions}>
+            <Button
+              type={
+                draftParts.length === allParts.length ? 'primary' : 'default'
+              }
+              onClick={() => setDraftParts(allParts)}>
+              Toàn bộ đề ({quiz.questions.length} câu)
+            </Button>
+            {!!listeningParts.length && (
+              <Button onClick={() => setDraftParts(listeningParts)}>
+                Phần Nghe ({countOf(listeningParts)} câu)
+              </Button>
+            )}
+            {!!readingParts.length && (
+              <Button onClick={() => setDraftParts(readingParts)}>
+                Phần Đọc ({countOf(readingParts)} câu)
+              </Button>
+            )}
+          </View>
+          <View style={{ gap: 8 }}>
+            {allParts.map(p => (
+              <Checkbox
+                key={p}
+                checked={draftParts.includes(p)}
+                onChange={e =>
+                  setDraftParts(prev =>
+                    e.target.checked
+                      ? [...prev, p].sort((a, b) => a - b)
+                      : prev.filter(x => x !== p),
+                  )
+                }>
+                {`${PART_LABEL[p] ?? `Part ${p}`} · ${countOf([p])} câu`}
+              </Checkbox>
+            ))}
+          </View>
+          <Text style={styles.meta}>
+            {`Đã chọn ${countOf(draftParts)} câu${draftMinutes ? ` · thời gian ${draftMinutes} phút` : ''}`}
+          </Text>
+          <View style={styles.actions}>
+            <AppButton
+              type="primary"
+              style={styles.button}
+              disabled={!draftParts.length}
+              onClick={() => startExam(draftParts)}>
+              Bắt đầu làm bài
+            </AppButton>
+          </View>
+        </View>
+      )}
+
+      {started && (
+        <View
+          style={{
+            ...styles.layout,
+            ...(isDesktop ? null : styles.layoutStack),
+          }}>
+          <View style={styles.main}>
+            {sharedAudio && !outOfAttempts && (
+              <View style={styles.audioBar}>
+                <Text style={styles.audioBarLabel}>Bài nghe</Text>
+                <audio
+                  ref={audioRef}
+                  controls
+                  preload="metadata"
+                  src={sharedAudio}
+                  aria-label="Âm thanh bài nghe"
+                  style={{ flex: 1, minWidth: 0, height: 40 }}
+                />
+                {partJumps.length > 1 &&
+                  partJumps.map(j => (
+                    <Button
+                      key={j.part}
+                      size="small"
+                      onClick={() => seekTo(j.at)}>
+                      {`Part ${j.part}`}
+                    </Button>
+                  ))}
+              </View>
+            )}
+            {!outOfAttempts &&
+              visibleQuestions.map((q, pos) => {
+                const r = responses[q.index];
+                const review = reviewByIndex.get(q.index);
+                const locked = !!result;
+                // Nhóm câu (TOEIC Part 3/4/6/7...) dùng chung đoạn văn/âm thanh/
+                // hình: chỉ hiện ở câu đầu nhóm.
+                const prev = visibleQuestions[pos - 1];
+                const showPartHeader = q.part && q.part !== prev?.part;
+                const showPassage = q.passage && q.passage !== prev?.passage;
+                const showAudio =
+                  q.audioUrl &&
+                  q.audioUrl !== sharedAudio &&
+                  q.audioUrl !== prev?.audioUrl;
+                const showImage = q.imageUrl && q.imageUrl !== prev?.imageUrl;
+                return (
+                  <React.Fragment key={q.index}>
+                    {showPartHeader && needsChooser && (
+                      <Text style={styles.partHeader}>
+                        {PART_LABEL[q.part as number] ?? `Part ${q.part}`}
+                      </Text>
+                    )}
+                    <View
+                      {...({ nativeID: `quiz-q-${pos}` } as object)}
+                      style={{ ...styles.card, ...styles.cardAnchor }}>
+                      {showImage && (
+                        <img
+                          src={q.imageUrl}
+                          alt={`Hình cho câu ${pos + 1}`}
+                          loading="lazy"
+                          style={{
+                            maxWidth: '100%',
+                            maxHeight: 360,
+                            borderRadius: 12,
+                            alignSelf: 'flex-start',
+                          }}
+                        />
+                      )}
+                      {showAudio && (
+                        <audio
+                          controls
+                          preload="none"
+                          src={q.audioUrl}
+                          aria-label={`Âm thanh cho câu ${pos + 1}`}
+                          style={{ width: '100%' }}
+                        />
+                      )}
+                      {showPassage && (
+                        <Text style={styles.passage}>{q.passage}</Text>
+                      )}
+                      <View style={styles.qHeader}>
+                        <Text style={styles.qIndex}>{pos + 1}</Text>
+                        {q.type !== 'dragdrop' && (
+                          <Text style={styles.qText}>{q.questionText}</Text>
+                        )}
+                        {q.type === 'dragdrop' && (
+                          <Text style={styles.qText}>Điền vào ô trống</Text>
+                        )}
+                      </View>
+                      {review && (
+                        <Text
+                          style={
+                            review.correct ? styles.passed : styles.failed
+                          }>
+                          {review.correct ? 'Đúng' : 'Chưa đúng'}
+                        </Text>
+                      )}
+
+                      {q.type === 'single' && (
+                        <Radio.Group
+                          disabled={locked}
+                          value={r?.selected?.[0]}
+                          onChange={e =>
+                            setResponse(q.index, { selected: [e.target.value] })
+                          }
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 8,
+                          }}>
+                          {q.answers.map((a, i) => {
+                            const on = r?.selected?.includes(a.index) ?? false;
+                            return (
+                              <Radio
+                                key={a.index}
+                                value={a.index}
+                                className="quiz-option"
+                                style={{
+                                  ...styles.option,
+                                  ...(on ? styles.optionSelected : null),
+                                  ...(review?.correctIndexes?.includes(a.index)
+                                    ? styles.optionCorrect
+                                    : on && review
+                                      ? styles.optionWrong
+                                      : null),
+                                }}>
+                                <span
+                                  style={{
+                                    ...styles.letter,
+                                    ...(on ? styles.letterSelected : null),
+                                  }}>
+                                  {String.fromCharCode(65 + i)}
+                                </span>
+                                <span style={styles.optionText}>{a.text}</span>
+                              </Radio>
+                            );
+                          })}
+                        </Radio.Group>
+                      )}
+
+                      {q.type === 'multiple' && (
+                        <View style={{ gap: 8 }}>
+                          <Text style={styles.qHint}>
+                            Chọn tất cả đáp án đúng
+                          </Text>
+                          {q.answers.map(a => {
+                            const on = r?.selected?.includes(a.index) ?? false;
+                            return (
+                              <Checkbox
+                                key={a.index}
+                                disabled={locked}
+                                checked={on}
+                                className="quiz-option"
+                                style={{
+                                  ...styles.option,
+                                  ...(on ? styles.optionSelected : null),
+                                  ...(review?.correctIndexes?.includes(a.index)
+                                    ? styles.optionCorrect
+                                    : on && review
+                                      ? styles.optionWrong
+                                      : null),
+                                }}
+                                onChange={e => {
+                                  const cur = r?.selected ?? [];
+                                  setResponse(q.index, {
+                                    selected: e.target.checked
+                                      ? [...cur, a.index]
+                                      : cur.filter(i => i !== a.index),
+                                  });
+                                }}>
+                                <span style={styles.optionText}>{a.text}</span>
+                              </Checkbox>
+                            );
+                          })}
+                        </View>
+                      )}
+
+                      {q.type === 'dragdrop' && (
+                        <DragDropQuestion
+                          text={q.questionText}
+                          answers={q.answers}
+                          value={r?.placements ?? {}}
+                          onChange={placements =>
+                            setResponse(q.index, { placements })
+                          }
+                          review={review}
+                        />
+                      )}
+
+                      {review?.explanation && (
+                        <Text style={styles.explanation}>
+                          {review.explanation}
+                        </Text>
+                      )}
+                    </View>
+                  </React.Fragment>
+                );
+              })}
+          </View>
+          {!outOfAttempts && (
+            <View style={isDesktop ? styles.side : styles.sideStack}>
+              <ExamSidebar
+                timerLabel={
+                  secondsLeft !== null
+                    ? 'Thời gian còn lại'
+                    : 'Thời gian đã làm'
+                }
+                timerText={fmt(
+                  secondsLeft !== null ? Math.max(secondsLeft, 0) : elapsed,
+                )}
+                warn={secondsLeft !== null && secondsLeft <= 60 && !result}
+                answeredCount={answeredCount}
+                items={visibleQuestions.map((q): ExamItemState => {
+                  const review = reviewByIndex.get(q.index);
+                  if (review) return review.correct ? 'correct' : 'wrong';
+                  return isAnswered(q, responses[q.index])
+                    ? 'answered'
+                    : 'idle';
+                })}
+                onJump={pos =>
+                  document
+                    .getElementById(`quiz-q-${pos}`)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+                onSubmit={result ? undefined : () => handleSubmit()}
+                submitting={isSubmitting}
+                compact={!isDesktop}
               />
             </View>
           )}
-          {!outOfAttempts &&
-            quiz.questions.map((q, pos) => {
-              const r = responses[q.index];
-              const review = reviewByIndex.get(q.index);
-              const locked = !!result;
-              // Nhóm câu (TOEIC Part 3/4/6/7...) dùng chung đoạn văn/âm thanh/
-              // hình: chỉ hiện ở câu đầu nhóm.
-              const prev = quiz.questions[pos - 1];
-              const showPassage = q.passage && q.passage !== prev?.passage;
-              const showAudio =
-                q.audioUrl &&
-                q.audioUrl !== sharedAudio &&
-                q.audioUrl !== prev?.audioUrl;
-              const showImage = q.imageUrl && q.imageUrl !== prev?.imageUrl;
-              return (
-                <View
-                  key={q.index}
-                  {...({ nativeID: `quiz-q-${pos}` } as object)}
-                  style={{ ...styles.card, ...styles.cardAnchor }}>
-                  {showImage && (
-                    <img
-                      src={q.imageUrl}
-                      alt={`Hình cho câu ${pos + 1}`}
-                      loading="lazy"
-                      style={{
-                        maxWidth: '100%',
-                        maxHeight: 360,
-                        borderRadius: 12,
-                        alignSelf: 'flex-start',
-                      }}
-                    />
-                  )}
-                  {showAudio && (
-                    <audio
-                      controls
-                      preload="none"
-                      src={q.audioUrl}
-                      aria-label={`Âm thanh cho câu ${pos + 1}`}
-                      style={{ width: '100%' }}
-                    />
-                  )}
-                  {showPassage && (
-                    <Text style={styles.passage}>{q.passage}</Text>
-                  )}
-                  <View style={styles.qHeader}>
-                    <Text style={styles.qIndex}>{pos + 1}</Text>
-                    {q.type !== 'dragdrop' && (
-                      <Text style={styles.qText}>{q.questionText}</Text>
-                    )}
-                    {q.type === 'dragdrop' && (
-                      <Text style={styles.qText}>Điền vào ô trống</Text>
-                    )}
-                  </View>
-                  {review && (
-                    <Text
-                      style={review.correct ? styles.passed : styles.failed}>
-                      {review.correct ? 'Đúng' : 'Chưa đúng'}
-                    </Text>
-                  )}
-
-                  {q.type === 'single' && (
-                    <Radio.Group
-                      disabled={locked}
-                      value={r?.selected?.[0]}
-                      onChange={e =>
-                        setResponse(q.index, { selected: [e.target.value] })
-                      }
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 8,
-                      }}>
-                      {q.answers.map((a, i) => {
-                        const on = r?.selected?.includes(a.index) ?? false;
-                        return (
-                          <Radio
-                            key={a.index}
-                            value={a.index}
-                            className="quiz-option"
-                            style={{
-                              ...styles.option,
-                              ...(on ? styles.optionSelected : null),
-                              ...(review?.correctIndexes?.includes(a.index)
-                                ? styles.optionCorrect
-                                : on && review
-                                  ? styles.optionWrong
-                                  : null),
-                            }}>
-                            <span
-                              style={{
-                                ...styles.letter,
-                                ...(on ? styles.letterSelected : null),
-                              }}>
-                              {String.fromCharCode(65 + i)}
-                            </span>
-                            <span style={styles.optionText}>{a.text}</span>
-                          </Radio>
-                        );
-                      })}
-                    </Radio.Group>
-                  )}
-
-                  {q.type === 'multiple' && (
-                    <View style={{ gap: 8 }}>
-                      <Text style={styles.qHint}>Chọn tất cả đáp án đúng</Text>
-                      {q.answers.map(a => {
-                        const on = r?.selected?.includes(a.index) ?? false;
-                        return (
-                          <Checkbox
-                            key={a.index}
-                            disabled={locked}
-                            checked={on}
-                            className="quiz-option"
-                            style={{
-                              ...styles.option,
-                              ...(on ? styles.optionSelected : null),
-                              ...(review?.correctIndexes?.includes(a.index)
-                                ? styles.optionCorrect
-                                : on && review
-                                  ? styles.optionWrong
-                                  : null),
-                            }}
-                            onChange={e => {
-                              const cur = r?.selected ?? [];
-                              setResponse(q.index, {
-                                selected: e.target.checked
-                                  ? [...cur, a.index]
-                                  : cur.filter(i => i !== a.index),
-                              });
-                            }}>
-                            <span style={styles.optionText}>{a.text}</span>
-                          </Checkbox>
-                        );
-                      })}
-                    </View>
-                  )}
-
-                  {q.type === 'dragdrop' && (
-                    <DragDropQuestion
-                      text={q.questionText}
-                      answers={q.answers}
-                      value={r?.placements ?? {}}
-                      onChange={placements =>
-                        setResponse(q.index, { placements })
-                      }
-                      review={review}
-                    />
-                  )}
-
-                  {review?.explanation && (
-                    <Text style={styles.explanation}>{review.explanation}</Text>
-                  )}
-                </View>
-              );
-            })}
         </View>
-        {!outOfAttempts && (
-          <View style={isDesktop ? styles.side : styles.sideStack}>
-            <ExamSidebar
-              timerLabel={
-                secondsLeft !== null ? 'Thời gian còn lại' : 'Thời gian đã làm'
-              }
-              timerText={fmt(
-                secondsLeft !== null ? Math.max(secondsLeft, 0) : elapsed,
-              )}
-              warn={secondsLeft !== null && secondsLeft <= 60 && !result}
-              answeredCount={answeredCount}
-              items={quiz.questions.map((q): ExamItemState => {
-                const review = reviewByIndex.get(q.index);
-                if (review) return review.correct ? 'correct' : 'wrong';
-                return isAnswered(q, responses[q.index]) ? 'answered' : 'idle';
-              })}
-              onJump={pos =>
-                document
-                  .getElementById(`quiz-q-${pos}`)
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }
-              onSubmit={result ? undefined : () => handleSubmit()}
-              submitting={isSubmitting}
-              compact={!isDesktop}
-            />
-          </View>
-        )}
-      </View>
+      )}
     </View>
   );
 };

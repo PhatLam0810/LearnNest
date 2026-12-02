@@ -105,6 +105,12 @@ const styles = StyleSheet.create({
     ...borderColor('var(--color-border)'),
     boxShadow: '0 4px 12px rgba(16, 24, 40, 0.08)',
   },
+  chooserTitle: { ...typography.titleM, color: 'var(--color-text-primary)' },
+  partHeader: {
+    ...typography.titleM,
+    color: 'var(--color-vhu-primary)',
+    paddingTop: 8,
+  },
   audioBarLabel: {
     ...typography.body2,
     fontWeight: '700',
