@@ -118,6 +118,17 @@ const styles = StyleSheet.create({
   },
   side: { width: 300, position: 'sticky', top: 88 },
   sideStack: { width: '100%' },
+  // Bài có đoạn đọc: thanh giờ/nộp bài dính trên đầu, đoạn đọc dính bên trái.
+  topBar: { position: 'sticky', top: 72, zIndex: 6 },
+  audioBarSplit: { top: 140 },
+  splitRow: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },
+  passagePane: {
+    position: 'sticky',
+    flex: 1,
+    minWidth: 0,
+    overflowY: 'auto',
+  },
+  splitQuestions: { flex: 1, minWidth: 0, gap: 16 },
   qHeader: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   qIndex: {
     ...typography.body2,
