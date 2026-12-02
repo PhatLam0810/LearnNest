@@ -684,8 +684,8 @@ const QuizPlayPage: React.FC = () => {
                         <View
                           style={{
                             ...styles.passagePane,
-                            top: sharedAudio ? 200 : 150,
-                            maxHeight: `calc(100vh - ${sharedAudio ? 220 : 170}px)`,
+                            top: sharedAudio ? 262 : 196,
+                            maxHeight: `calc(100vh - ${sharedAudio ? 282 : 216}px)`,
                           }}>
                           <Text style={styles.passage}>{q.passage}</Text>
                         </View>

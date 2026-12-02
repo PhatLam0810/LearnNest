@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   sideStack: { width: '100%' },
   // Bài có đoạn đọc: thanh giờ/nộp bài dính trên đầu, đoạn đọc dính bên trái.
   topBar: { position: 'sticky', top: 72, zIndex: 6 },
-  audioBarSplit: { top: 140 },
+  audioBarSplit: { top: 190 },
   splitRow: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },
   passagePane: {
     position: 'sticky',
