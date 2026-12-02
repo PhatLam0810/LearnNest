@@ -72,6 +72,16 @@ const QuizPlayPage: React.FC = () => {
   // trước khi bắt đầu. null = chưa chọn.
   const [chosenParts, setChosenParts] = useState<number[] | null>(null);
   const [page, setPage] = useState(0);
+  // Chiều cao thanh giờ/nộp bài (đổi khi mở danh sách câu) để đoạn đọc dính
+  // ngay bên dưới, không bị che.
+  const [barH, setBarH] = useState(110);
+  useEffect(() => {
+    const el = document.getElementById('quiz-top-bar');
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBarH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   const [draftParts, setDraftParts] = useState<number[]>([]);
   const allParts = useMemo(
     () =>
@@ -312,6 +322,25 @@ const QuizPlayPage: React.FC = () => {
       onSubmit={result ? undefined : () => handleSubmit()}
       submitting={isSubmitting}
       compact={!isDesktop || split}
+      actions={
+        hasPassages && pages.length > 1 ? (
+          <>
+            <Button disabled={page <= 0} onClick={() => goPage(page - 1)}>
+              Bài đọc trước
+            </Button>
+            <Text style={styles.meta}>
+              {`${Math.min(page, pages.length - 1) + 1}/${pages.length}`}
+            </Text>
+            <Button
+              type="primary"
+              ghost
+              disabled={page >= pages.length - 1}
+              onClick={() => goPage(page + 1)}>
+              Tiếp tục
+            </Button>
+          </>
+        ) : undefined
+      }
     />
   );
   return (
@@ -453,13 +482,17 @@ const QuizPlayPage: React.FC = () => {
           }}>
           <View style={styles.main}>
             {split && !outOfAttempts && (
-              <View style={styles.topBar}>{sidebarEl}</View>
+              <View
+                {...({ nativeID: 'quiz-top-bar' } as object)}
+                style={styles.topBar}>
+                {sidebarEl}
+              </View>
             )}
             {sharedAudio && !outOfAttempts && (
               <View
                 style={{
                   ...styles.audioBar,
-                  ...(split ? styles.audioBarSplit : null),
+                  ...(split ? { top: 72 + barH + 8 } : null),
                 }}>
                 <Text style={styles.audioBarLabel}>Bài nghe</Text>
                 <audio
@@ -671,6 +704,8 @@ const QuizPlayPage: React.FC = () => {
                 if (!hasPassages) return visibleQuestions.map(renderQ);
                 // Mỗi bài đọc (đoạn + các câu của nó) là 1 trang; các câu không
                 // có đoạn đọc liền nhau (Part 1-5) gom chung 1 trang.
+                // Dưới thanh giờ (+ thanh audio nếu có, cao ~60px).
+                const paneTop = 72 + barH + 12 + (sharedAudio ? 68 : 0);
                 const cur = pages[Math.min(page, pages.length - 1)];
                 const rows: ReactNode[] = [];
                 {
@@ -684,8 +719,8 @@ const QuizPlayPage: React.FC = () => {
                         <View
                           style={{
                             ...styles.passagePane,
-                            top: sharedAudio ? 262 : 196,
-                            maxHeight: `calc(100vh - ${sharedAudio ? 282 : 216}px)`,
+                            top: paneTop,
+                            maxHeight: `calc(100vh - ${paneTop + 16}px)`,
                           }}>
                           <Text style={styles.passage}>{q.passage}</Text>
                         </View>
@@ -700,24 +735,6 @@ const QuizPlayPage: React.FC = () => {
                     ),
                   );
                 }
-                rows.push(
-                  <View key="nav" style={styles.actions}>
-                    <Button
-                      disabled={page <= 0}
-                      onClick={() => goPage(page - 1)}>
-                      Bài đọc trước
-                    </Button>
-                    <Text style={styles.meta}>
-                      {`Trang ${Math.min(page, pages.length - 1) + 1}/${pages.length}`}
-                    </Text>
-                    <Button
-                      type="primary"
-                      disabled={page >= pages.length - 1}
-                      onClick={() => goPage(page + 1)}>
-                      Tiếp tục
-                    </Button>
-                  </View>,
-                );
                 return rows;
               })()}
           </View>

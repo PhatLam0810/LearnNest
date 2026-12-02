@@ -28,6 +28,8 @@ interface Props {
   submitting?: boolean;
   // Màn hẹp: gọn 1 hàng (đồng hồ + NỘP BÀI), lưới số câu ẩn tới khi bấm mở.
   compact?: boolean;
+  // Nút thêm cạnh NỘP BÀI ở chế độ gọn (vd. Bài đọc trước / Tiếp tục).
+  actions?: React.ReactNode;
 }
 
 // Khung bên phải kiểu phòng thi: đồng hồ + NỘP BÀI + lưới số câu (bấm để nhảy).
@@ -41,6 +43,7 @@ const ExamSidebar: React.FC<Props> = ({
   onSubmit,
   submitting,
   compact,
+  actions,
 }) => {
   const [gridOpen, setGridOpen] = useState(!compact);
   return (
@@ -54,14 +57,19 @@ const ExamSidebar: React.FC<Props> = ({
             {timerText}
           </Text>
         </View>
-        {onSubmit && compact ? (
-          <AppButton
-            type="primary"
-            style={styles.submitCompact}
-            loading={submitting}
-            onClick={onSubmit}>
-            NỘP BÀI
-          </AppButton>
+        {compact ? (
+          <View style={styles.compactActions}>
+            {actions}
+            {onSubmit ? (
+              <AppButton
+                type="primary"
+                style={styles.submitCompact}
+                loading={submitting}
+                onClick={onSubmit}>
+                NỘP BÀI
+              </AppButton>
+            ) : null}
+          </View>
         ) : null}
       </View>
       {onSubmit && !compact ? (

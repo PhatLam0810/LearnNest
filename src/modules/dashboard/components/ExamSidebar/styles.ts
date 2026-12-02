@@ -50,6 +50,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
+  compactActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    gap: 10,
+  },
   toggle: { cursor: 'pointer', paddingTop: 2, paddingBottom: 2 },
   toggleText: {
     ...typography.caption,
