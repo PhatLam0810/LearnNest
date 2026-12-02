@@ -153,10 +153,14 @@ const QuizPlayPage: React.FC = () => {
     window.scrollTo({ top: 0 });
   };
 
-  // Vào thẳng Part nghe đã chọn trong file audio dài.
+  // Vào thẳng đoạn nghe của câu đầu tiên đang hiển thị (Part đã chọn, hoặc bài
+  // ôn tập ngắn lấy từ giữa file audio dài của đề full).
+  const firstAudioStart = visibleQuestions.find(
+    q => q.audioStart !== undefined,
+  )?.audioStart;
   useEffect(() => {
-    if (chosenParts && partJumps[0] && audioRef.current) {
-      audioRef.current.currentTime = partJumps[0].at;
+    if (chosenParts && firstAudioStart !== undefined && audioRef.current) {
+      audioRef.current.currentTime = firstAudioStart;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosenParts]);
@@ -397,6 +401,11 @@ const QuizPlayPage: React.FC = () => {
                   ref={audioRef}
                   controls
                   preload="metadata"
+                  onLoadedMetadata={e => {
+                    // Bài không có màn chọn Part: nhảy tới đoạn của câu đầu.
+                    if (firstAudioStart)
+                      e.currentTarget.currentTime = firstAudioStart;
+                  }}
                   src={sharedAudio}
                   aria-label="Âm thanh bài nghe"
                   style={{ flex: 1, minWidth: 0, height: 40 }}
