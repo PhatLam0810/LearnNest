@@ -173,7 +173,7 @@ const AiAdvisorWidget: React.FC = () => {
             <div style={styles.headerTextWrap}>
               <p style={styles.headerTitle}>AI Tư Vấn Học Tập</p>
               <p style={styles.headerSubtitle}>
-                Hỏi mình về việc học Word/Excel/MOS nhé
+                Hỏi mình về MOS, TOEIC, AI nhé
               </p>
             </div>
             <button
@@ -337,7 +337,7 @@ const AiAdvisorWidget: React.FC = () => {
                 ref={inputRef}
                 className="ai-advisor-input"
                 style={styles.input}
-                placeholder="Hỏi về Word, Excel, luyện thi MOS..."
+                placeholder="Hỏi về MOS, TOEIC, AI..."
                 value={inputValue}
                 disabled={isBusy}
                 maxLength={500}
