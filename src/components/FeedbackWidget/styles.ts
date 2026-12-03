@@ -5,7 +5,8 @@ export default StyleSheet.create({
     position: 'absolute',
     bottom: 24,
     right: 24,
-    zIndex: 9999,
+    // Dưới antd Modal (1000) để bảng nâng cấp/hộp thoại không bị khung nổi che.
+    zIndex: 999,
   },
   fab: {
     backgroundColor: 'var(--color-vhu-primary)',

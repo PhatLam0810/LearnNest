@@ -5,7 +5,8 @@ export default StyleSheet.create({
     position: 'fixed',
     bottom: 24,
     right: 24,
-    zIndex: 9999,
+    // Dưới antd Modal (1000) để bảng nâng cấp/hộp thoại không bị khung nổi che.
+    zIndex: 999,
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-start',

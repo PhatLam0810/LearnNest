@@ -204,8 +204,8 @@ const AiAdvisorWidget: React.FC = () => {
                 <div style={styles.bubbleAssistant}>
                   <div>
                     Chào bạn! Mình là trợ lý học tập của LearnNest — hỏi mình
-                    bất cứ điều gì về việc học Word, Excel, luyện thi MOS, hoặc
-                    chọn nhanh bên dưới nhé:
+                    bất cứ điều gì về Word, Excel, luyện thi MOS, TOEIC hay AI,
+                    hoặc chọn nhanh bên dưới nhé:
                   </div>
                   <div style={styles.quickReplyRow}>
                     <button
