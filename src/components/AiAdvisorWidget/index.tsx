@@ -119,13 +119,23 @@ const AiAdvisorWidget: React.FC = () => {
     const text = inputValue.trim();
     if (!text || isBusy) return;
     setInputValue('');
+    // Gửi kèm vài tin gần nhất để AI hiểu câu hỏi nối tiếp.
+    const history: { role: 'user' | 'ai'; text: string }[] = [];
+    for (const m of messages) {
+      if (m.role === 'user') history.push({ role: 'user', text: m.text });
+      if (m.role === 'assistant-text')
+        history.push({ role: 'ai', text: m.text });
+    }
     setMessages(prev => [
       ...prev,
       { role: 'user', text },
       { role: 'assistant-typing' },
     ]);
     try {
-      const res = await chatWithAdvisor(text).unwrap();
+      const res = await chatWithAdvisor({
+        message: text,
+        history: history.slice(-6),
+      }).unwrap();
       setMessages(prev => [
         ...prev.filter(m => m.role !== 'assistant-typing'),
         { role: 'assistant-text', text: res.reply },

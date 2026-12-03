@@ -262,12 +262,12 @@ export const dashboardQuery = baseQuery.injectEndpoints({
     }),
     chatWithAdvisor: builder.mutation<
       { limited: boolean; reply: string },
-      string
+      { message: string; history: { role: 'user' | 'ai'; text: string }[] }
     >({
-      query: message => ({
+      query: body => ({
         url: '/ai-coach/chat',
         method: 'POST',
-        body: { message },
+        body,
       }),
     }),
 
