@@ -6,6 +6,7 @@ import type {
   QuestionReview,
 } from '~mdDashboard/redux/RTKQuery/types';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 interface Props {
   text: string;
@@ -74,7 +75,10 @@ const DragDropQuestion: React.FC<Props> = ({
               key={i}
               type="button"
               disabled={locked}
-              aria-label={`Ô trống ${blank}${filled !== undefined ? `: ${textOf(filled)}` : ''}`}
+              aria-label={tNow('learn.oTrong', {
+                p0: blank,
+                p1: filled !== undefined ? `: ${textOf(filled)}` : '',
+              })}
               onClick={() => onBlankClick(blank)}
               onDragOver={e => e.preventDefault()}
               onDrop={e => {
@@ -93,7 +97,9 @@ const DragDropQuestion: React.FC<Props> = ({
                     : null),
                 } as React.CSSProperties
               }>
-              {filled !== undefined ? textOf(filled) : `Ô ${blank}`}
+              {filled !== undefined
+                ? textOf(filled)
+                : tNow('learn.o', { p0: blank })}
             </button>
           );
         })}
@@ -127,10 +133,7 @@ const DragDropQuestion: React.FC<Props> = ({
         </View>
       )}
       {!locked && (
-        <Text style={styles.qHint}>
-          Kéo đáp án vào ô trống, hoặc bấm đáp án rồi bấm ô trống. Bấm ô đã điền
-          để bỏ ra.
-        </Text>
+        <Text style={styles.qHint}>{tNow('learn.keoDapAnVaoO')}</Text>
       )}
     </View>
   );

@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '@redux';
 import { authAction, authQuery } from '~mdAuth/redux';
 import { messageApi } from '@hooks';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 const ChangePassword = () => {
   const dispatch = useAppDispatch();
@@ -39,20 +40,20 @@ const ChangePassword = () => {
         form.resetFields();
         if (userProfile?.mustChangePassword) {
           // BE đã thu hồi phiên cũ khi đổi mật khẩu -> đăng nhập lại bằng mật khẩu mới.
-          messageApi.success('Đổi mật khẩu thành công, vui lòng đăng nhập lại');
+          messageApi.success(tNow('page.doiMatKhauThanhCong'));
           dispatch(authAction.logout());
         } else {
-          messageApi.success('Đổi mật khẩu thành công');
+          messageApi.success(tNow('page.doiMatKhauThanhCong2'));
         }
       } else {
         messageApi.error(
           (response as { error?: { data?: { message?: string } } }).error?.data
-            ?.message || 'Mật khẩu không đúng',
+            ?.message || tNow('page.matKhauKhongDung'),
         );
       }
     } catch (error) {
       console.error('Lỗi gửi OTP:', error);
-      messageApi.error('Mật khẩu không đúng');
+      messageApi.error(tNow('page.matKhauKhongDung'));
     } finally {
       dispatch(authAction.setIsShowLoading(false));
     }
@@ -61,12 +62,12 @@ const ChangePassword = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>
-        {hasPassword ? 'Đổi mật khẩu' : 'Đặt mật khẩu'}
+        {hasPassword ? tNow('page.doiMatKhau') : tNow('page.datMatKhau')}
       </Text>
       <Text style={styles.hint}>
         {hasPassword
-          ? 'Mật khẩu mới cần ít nhất 8 ký tự, gồm chữ và số.'
-          : 'Tài khoản của bạn đang đăng nhập bằng Google, chưa có mật khẩu. Đặt mật khẩu để có thêm cách đăng nhập bằng email.'}
+          ? tNow('page.matKhauMoiCanIt')
+          : tNow('page.taiKhoanCuaBanDang')}
       </Text>
       <Form
         form={form}
@@ -75,51 +76,67 @@ const ChangePassword = () => {
         onFinish={values => handleChangePassword(values)}>
         {hasPassword && (
           <Form.Item
-            label={<Text style={styles.labelText}>Mật khẩu hiện tại</Text>}
+            label={
+              <Text style={styles.labelText}>
+                {tNow('page.matKhauHienTai')}
+              </Text>
+            }
             name="password"
             labelCol={{ span: 24 }}
             style={styles.fullField}
-            rules={[{ required: true, message: 'Vui lòng nhập mật khẩu cũ' }]}>
+            rules={[
+              { required: true, message: tNow('page.vuiLongNhapMatKhau') },
+            ]}>
             <AppInput
               type="Password"
-              placeholder="Nhập mật khẩu hiện tại"
+              placeholder={tNow('page.nhapMatKhauHienTai')}
               style={{ width: '100%' }}
             />
           </Form.Item>
         )}
         <View style={styles.fieldGrid}>
           <Form.Item
-            label={<Text style={styles.labelText}>Mật khẩu mới</Text>}
+            label={
+              <Text style={styles.labelText}>{tNow('page.matKhauMoi')}</Text>
+            }
             name="newPassword"
             labelCol={{ span: 24 }}
             style={styles.fieldItem}
-            rules={[{ required: true, message: 'Vui lòng nhập mật khẩu mới' }]}>
+            rules={[
+              { required: true, message: tNow('page.vuiLongNhapMatKhau2') },
+            ]}>
             <AppInput
               type="Password"
-              placeholder="Nhập mật khẩu mới"
+              placeholder={tNow('page.nhapMatKhauMoi')}
               style={{ width: '100%' }}
             />
           </Form.Item>
           <Form.Item
-            label={<Text style={styles.labelText}>Nhập lại mật khẩu mới</Text>}
+            label={
+              <Text style={styles.labelText}>
+                {tNow('page.nhapLaiMatKhauMoi')}
+              </Text>
+            }
             name="confirmPassword"
             labelCol={{ span: 24 }}
             style={styles.fieldItem}
             dependencies={['newPassword']}
             rules={[
-              { required: true, message: 'Vui lòng nhập lại mật khẩu mới' },
+              { required: true, message: tNow('page.vuiLongNhapLaiMat') },
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   if (!value || getFieldValue('newPassword') === value) {
                     return Promise.resolve();
                   }
-                  return Promise.reject(new Error('Mật khẩu không trùng nhau'));
+                  return Promise.reject(
+                    new Error(tNow('page.matKhauKhongTrungNhau')),
+                  );
                 },
               }),
             ]}>
             <AppInput
               type="Password"
-              placeholder="Nhập lại mật khẩu mới"
+              placeholder={tNow('page.nhapLaiMatKhauMoi')}
               style={{ width: '100%' }}
             />
           </Form.Item>
@@ -129,7 +146,9 @@ const ChangePassword = () => {
             htmlType="submit"
             disabled={isSubmitDisabled}
             style={styles.saveButton}>
-            {hasPassword ? 'Cập nhật mật khẩu' : 'Đặt mật khẩu'}
+            {hasPassword
+              ? tNow('page.capNhatMatKhau')
+              : tNow('page.datMatKhau')}
           </AppButton>
         </View>
       </Form>

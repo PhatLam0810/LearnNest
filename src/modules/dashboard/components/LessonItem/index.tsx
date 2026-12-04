@@ -14,6 +14,7 @@ import { Text, View } from 'react-native-web';
 import LessonThumbnail from '../LessonThumbnail';
 import BookmarkButton from '@components/BookmarkButton';
 import { usePremium } from '@/modules/premium/usePremium';
+import { tNow } from '@/i18n';
 
 type LessonItemData = {
   thumbnail: string;
@@ -104,7 +105,9 @@ const LessonItem: React.FC<LessonItemProps> = ({
           <LessonThumbnail thumbnail={thumbnail} />
           {isInProgress && (
             <View style={styles.inProgressBadge}>
-              <Text style={styles.inProgressBadgeText}>Đang học</Text>
+              <Text style={styles.inProgressBadgeText}>
+                {tNow('study.dangHoc')}
+              </Text>
             </View>
           )}
         </View>
@@ -143,7 +146,7 @@ const LessonItem: React.FC<LessonItemProps> = ({
             <View style={styles.enterBtn}>
               <PlayCircleOutlined size={14} color="var(--color-vhu-primary)" />
               <Text style={styles.enterBtnText}>
-                {isInProgress ? 'Học tiếp' : 'Vào học'}
+                {isInProgress ? tNow('study.hocTiep') : tNow('study.vaoHoc')}
               </Text>
             </View>
           </View>

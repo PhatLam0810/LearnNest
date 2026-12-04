@@ -6,6 +6,7 @@ import React from 'react';
 import styles from './styles';
 import { lexend } from '@styles';
 
+import { tNow } from '@/i18n';
 type AppInputProps = InputProps & {
   type?: 'Group' | 'Search' | 'Password' | 'TextArea';
   // Chỉ có ý nghĩa khi type="TextArea" (Input.TextArea) - antd không gộp
@@ -20,7 +21,9 @@ const AppInput: React.FC<AppInputProps> = ({ type, ...props }) => {
           iconRender: (visible: boolean) => (
             <button
               type="button"
-              aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              aria-label={
+                visible ? tNow('ui.hidePassword') : tNow('ui.showPassword')
+              }
               aria-pressed={visible}
               style={{
                 background: 'none',

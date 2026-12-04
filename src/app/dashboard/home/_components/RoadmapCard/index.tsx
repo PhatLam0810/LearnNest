@@ -9,10 +9,11 @@ import { RobotOutlined, RightOutlined } from '@components/AppIcon';
 import { asButton } from '@/utils/asButton';
 import styles from './styles';
 
+import { useT } from '@/i18n/LangProvider';
 interface RecommendedItem {
   id: string;
   title: string;
-  difficulty: 'Cơ bản' | 'Nâng cao' | 'Chuyên gia';
+  difficulty: 'basic' | 'advanced';
   duration: string;
   isHot?: boolean;
 }
@@ -20,23 +21,23 @@ interface RecommendedItem {
 const DEFAULT_AI_RECOMMENDATIONS: RecommendedItem[] = [
   {
     id: 'mos-word',
-    title: 'Luyện thi MOS Word 2019/365',
-    difficulty: 'Cơ bản',
-    duration: '4.5 giờ',
+    title: 'recWord',
+    difficulty: 'basic',
+    duration: '4.5',
     isHot: true,
   },
   {
     id: 'mos-excel',
-    title: 'Xử lý dữ liệu & Hàm nâng cao Excel',
-    difficulty: 'Nâng cao',
-    duration: '6.0 giờ',
+    title: 'recExcel',
+    difficulty: 'advanced',
+    duration: '6.0',
     isHot: true,
   },
   {
     id: 'ai-tools',
-    title: 'Ứng dụng AI Coach & Prompt Tin học',
-    difficulty: 'Cơ bản',
-    duration: '2.5 giờ',
+    title: 'recAi',
+    difficulty: 'basic',
+    duration: '2.5',
   },
 ];
 
@@ -45,6 +46,7 @@ const DEFAULT_AI_RECOMMENDATIONS: RecommendedItem[] = [
 // dùng token màu VHU, tích hợp icon morphicons.
 const RoadmapCard: React.FC = () => {
   const router = useRouter();
+  const t = useT();
   const userId = useAppSelector(
     state => state.authReducer.tokenInfo?.userProfile?._id,
   );
@@ -56,22 +58,20 @@ const RoadmapCard: React.FC = () => {
 
   if (isFetching) return null;
 
-  const summaryText =
-    latest?.summary ||
-    'AI Coach đã phân tích kết quả học của bạn: Tập trung củng cố kỹ năng thực hành bảng biểu Word và công thức Excel để tối ưu điểm số thi MOS.';
+  const summaryText = latest?.summary || t('home.roadmapSummary');
 
   return (
-    <View style={styles.card} aria-label="Khóa học gợi ý theo lộ trình AI">
+    <View style={styles.card} aria-label={t('home.roadmapAria')}>
       <View style={styles.headerRow}>
         <View style={styles.titleCol}>
           <View style={styles.robotIconWrapper}>
             <RobotOutlined size={20} color="var(--color-vhu-primary)" />
           </View>
-          <Text style={styles.title}>Lộ Trình AI Gợi Ý</Text>
+          <Text style={styles.title}>{t('home.roadmapTitle')}</Text>
         </View>
 
         <View style={styles.aiBadge}>
-          <Text style={styles.aiBadgeText}>AI Đề Xuất</Text>
+          <Text style={styles.aiBadgeText}>{t('home.aiPick')}</Text>
         </View>
       </View>
 
@@ -88,21 +88,25 @@ const RoadmapCard: React.FC = () => {
             style={styles.suggestedItem}
             {...asButton(
               () => router.push('/dashboard/lesson'),
-              `Xem khóa học ${course.title}`,
+              t('home.viewCourse', { title: t(`home.${course.title}`) }),
             )}
             onClick={() => router.push('/dashboard/lesson')}>
             <View style={styles.suggestedLeft}>
-              <Text style={styles.courseName}>{course.title}</Text>
+              <Text style={styles.courseName}>{t(`home.${course.title}`)}</Text>
               <View style={styles.tagsRow}>
                 <View style={styles.levelTag}>
-                  <Text style={styles.levelTagText}>{course.difficulty}</Text>
+                  <Text style={styles.levelTagText}>
+                    {t(`home.${course.difficulty}`)}
+                  </Text>
                 </View>
                 {course.isHot && (
                   <View style={styles.hotBadge}>
                     <Text style={styles.hotBadgeText}>HOT</Text>
                   </View>
                 )}
-                <Text style={styles.durationText}>⏱ {course.duration}</Text>
+                <Text style={styles.durationText}>
+                  ⏱ {t('home.hours', { n: course.duration })}
+                </Text>
               </View>
             </View>
 
@@ -115,10 +119,10 @@ const RoadmapCard: React.FC = () => {
         style={styles.footerRow}
         {...asButton(
           () => router.push('/dashboard/my-roadmap'),
-          'Xem lộ trình chi tiết',
+          t('home.roadmapDetailAria'),
         )}
         onClick={() => router.push('/dashboard/my-roadmap')}>
-        <Text style={styles.link}>Xem chi tiết toàn bộ lộ trình AI</Text>
+        <Text style={styles.link}>{t('home.roadmapDetail')}</Text>
         <RightOutlined size={16} color="var(--color-vhu-primary)" />
       </View>
     </View>

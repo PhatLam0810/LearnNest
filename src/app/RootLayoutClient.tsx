@@ -19,6 +19,7 @@ import styles from './layoutStyles';
 import { Analytics } from '@vercel/analytics/next';
 import { ConfigProvider } from 'antd';
 import viVN from 'antd/locale/vi_VN';
+import { LangProvider } from '@/i18n/LangProvider';
 
 // Màu chữ phụ mặc định của antd (#8c8c8c) chỉ đạt 3.36:1 trên nền trắng; dùng
 // đúng token chữ phụ của dự án (#6b7280, 4.83:1).
@@ -65,14 +66,18 @@ export default function RootLayoutClient({
       <ConfigProvider locale={viVN} theme={ANTD_THEME}>
         <Provider store={store}>
           <PersistGate persistor={persistor}>
-            <MessageProvider />
-            <ToastProvider />
-            <PageViewTracker />
-            <View style={styles.appShell}>{children}</View>
-            <AiAdvisorWidget />
-            {showFooter && <Footer />}
-            <Authentication />
-            <LoadingScreen />
+            {/* Trong PersistGate: chỉ render ở trình duyệt nên đọc được
+                cookie lang / ngôn ngữ trình duyệt mà không lệch hydration */}
+            <LangProvider>
+              <MessageProvider />
+              <ToastProvider />
+              <PageViewTracker />
+              <View style={styles.appShell}>{children}</View>
+              <AiAdvisorWidget />
+              {showFooter && <Footer />}
+              <Authentication />
+              <LoadingScreen />
+            </LangProvider>
           </PersistGate>
         </Provider>
       </ConfigProvider>

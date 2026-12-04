@@ -6,6 +6,7 @@ import { AppButton, AppInput } from '@components';
 import { useAppDispatch, useAppSelector } from '@redux';
 import { authAction, authQuery } from '~mdAuth/redux';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 // Card "Thông tin cá nhân" trong trang Cài Đặt - chỉ giữ 4 trường theo
 // design (Họ và tên/Email/Số điện thoại/Mã sinh viên), bỏ username/bio/
@@ -21,7 +22,7 @@ const EditProfile = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Thông tin cá nhân</Text>
+      <Text style={styles.title}>{tNow('page.thongTinCaNhan')}</Text>
       <Form
         form={form}
         style={styles.formContainer}
@@ -33,7 +34,7 @@ const EditProfile = () => {
         }>
         <View style={styles.fieldGrid}>
           <Form.Item
-            label={<Text style={styles.labelText}>Họ và tên</Text>}
+            label={<Text style={styles.labelText}>{tNow('page.hoVaTen')}</Text>}
             name="fullName"
             labelCol={{ span: 24 }}
             style={styles.fieldItem}>
@@ -47,14 +48,18 @@ const EditProfile = () => {
             <AppInput disabled style={{ width: '100%' }} />
           </Form.Item>
           <Form.Item
-            label={<Text style={styles.labelText}>Số điện thoại</Text>}
+            label={
+              <Text style={styles.labelText}>{tNow('page.soDienThoai')}</Text>
+            }
             name="phoneNumber"
             labelCol={{ span: 24 }}
             style={styles.fieldItem}>
             <AppInput style={{ width: '100%' }} />
           </Form.Item>
           <Form.Item
-            label={<Text style={styles.labelText}>Mã sinh viên</Text>}
+            label={
+              <Text style={styles.labelText}>{tNow('page.maSinhVien')}</Text>
+            }
             name="studentId"
             labelCol={{ span: 24 }}
             style={styles.fieldItem}>
@@ -65,13 +70,13 @@ const EditProfile = () => {
           <AppButton
             style={styles.cancelButton}
             onClick={() => form.resetFields()}>
-            Hủy
+            {tNow('page.huy')}
           </AppButton>
           <AppButton
             htmlType="submit"
             disabled={isSubmitDisabled}
             style={styles.saveButton}>
-            Lưu thay đổi
+            {tNow('page.luuThayDoi')}
           </AppButton>
         </View>
       </Form>

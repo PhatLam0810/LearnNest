@@ -9,6 +9,7 @@ import AppButton from '@components/AppButton';
 import { PREMIUM_BENEFITS } from '@/modules/premium/benefits';
 import styles from './styles';
 
+import { tNow } from '@/i18n';
 // Mở bởi baseQuery khi BE trả PREMIUM_REQUIRED, hoặc bởi PremiumGate.
 const UpgradeModal: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -30,12 +31,12 @@ const UpgradeModal: React.FC = () => {
       <View style={styles.shell}>
         <View style={styles.header}>
           <Text role="heading" aria-level={2} style={styles.title}>
-            Nâng cấp LearnNest Premium
+            {tNow('ui.upgradeTitle')}
           </Text>
         </View>
         <View style={styles.body}>
           <Text style={styles.message}>
-            {upgradeMessage || 'Tính năng này dành cho thành viên Premium.'}
+            {upgradeMessage || tNow('ui.premiumOnly')}
           </Text>
           <View style={styles.list}>
             {PREMIUM_BENEFITS.map(b => (
@@ -51,9 +52,9 @@ const UpgradeModal: React.FC = () => {
                 close();
                 router.push('/dashboard/premium');
               }}>
-              Xem gói Premium
+              {tNow('ui.seePremium')}
             </AppButton>
-            <AppButton onClick={close}>Để sau</AppButton>
+            <AppButton onClick={close}>{tNow('ui.later')}</AppButton>
           </View>
         </View>
       </View>

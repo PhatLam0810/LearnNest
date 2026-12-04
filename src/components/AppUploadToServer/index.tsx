@@ -4,6 +4,7 @@ import { useAppSelector } from '@redux';
 import { Upload, UploadProps } from 'antd';
 import React from 'react';
 
+import { tNow } from '@/i18n';
 type AppUploadProps = Omit<UploadProps, 'onChange'> & {
   onChange?: (url: string) => void;
 };
@@ -43,10 +44,10 @@ const AppUploadToServer: React.FC<AppUploadProps> = ({
           if (responseUrl) {
             onChange(responseUrl);
           } else {
-            messageApi.error('Tải ảnh lên thất bại');
+            messageApi.error(tNow('ui.uploadFailed'));
           }
         } else if (info.file.status === 'error') {
-          messageApi.error('Tải ảnh lên thất bại');
+          messageApi.error(tNow('ui.uploadFailed'));
         }
       }}
     />

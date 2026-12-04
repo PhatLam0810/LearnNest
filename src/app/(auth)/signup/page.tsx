@@ -17,11 +17,13 @@ import { useResponsive } from '@/styles/responsive';
 import typography from '@/styles/typography';
 import { messageApi } from '@hooks';
 
+import { useT } from '@/i18n/LangProvider';
 type FieldType = {
   email: string;
 };
 
 const SignUpPage = () => {
+  const t = useT();
   const [form] = Form.useForm<FieldType>();
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -102,31 +104,28 @@ const SignUpPage = () => {
               style={styles.heroLogo}
             />
             <Text style={styles.heroTitle}>LearnNest</Text>
-            <Text style={styles.heroSlogan}>
-              Tham gia miễn phí, học và luyện tập MOS - CNTT - AI đúng lộ trình
-              ngay hôm nay.
-            </Text>
+            <Text style={styles.heroSlogan}>{t('auth.signupSlogan')}</Text>
           </View>
         )}
         <Card style={containerStyle}>
           {contextHolder}
           <View>
             <Link href="/" className="auth-back-btn">
-              <ArrowLeftOutlined /> Trang chủ
+              <ArrowLeftOutlined /> {t('auth.home')}
             </Link>
             <div className="auth-steps">
-              <span className="auth-steps__label">Bước 1/2</span>
+              <span className="auth-steps__label">{t('auth.step1')}</span>
               <span className="auth-steps__dot auth-steps__dot--active" />
               <span className="auth-steps__dot" />
             </div>
             <View style={styles.subContainer}>
               <Text
                 style={isMobile ? typography.titleMMobile : typography.titleM}>
-                Đăng ký
+                {t('auth.signup')}
               </Text>
               <Text
                 style={isMobile ? typography.body2Mobile : typography.body2}>
-                Truy cập hàng nghìn bài học miễn phí ngay hôm nay.
+                {t('auth.signupSub')}
               </Text>
             </View>
 
@@ -145,10 +144,10 @@ const SignUpPage = () => {
                 name={'email'}
                 labelCol={{ span: 24 }}
                 style={{ width: '100%', marginBottom: 16 }}
-                rules={[{ required: true, message: 'Vui lòng nhập email' }]}>
+                rules={[{ required: true, message: t('auth.emailRequired') }]}>
                 <AppInput
                   prefix={<MailOutlined style={{ color: '#6b7280' }} />}
-                  placeholder="Nhập email của bạn"
+                  placeholder={t('auth.emailPlaceholder')}
                   style={{ width: '100%' }}
                 />
               </Form.Item>
@@ -158,13 +157,13 @@ const SignUpPage = () => {
                   checked={agreedToTerms}
                   onChange={e => setAgreedToTerms(e.target.checked)}>
                   <Text style={styles.consentText}>
-                    Tôi đã đọc và đồng ý với{' '}
+                    {t('auth.agreePrefix')}{' '}
                     <a
                       href="/dieu-khoan-su-dung"
                       target="_blank"
                       rel="noopener noreferrer"
                       style={styles.consentLink}>
-                      Điều khoản sử dụng
+                      {t('shell.terms')}
                     </a>
                     ,{' '}
                     <a
@@ -172,15 +171,15 @@ const SignUpPage = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       style={styles.consentLink}>
-                      Chính sách bảo vệ dữ liệu cá nhân
+                      {t('shell.privacy')}
                     </a>{' '}
-                    và{' '}
+                    {t('auth.and')}{' '}
                     <a
                       href="/chinh-sach-doi-tra"
                       target="_blank"
                       rel="noopener noreferrer"
                       style={styles.consentLink}>
-                      Chính sách đổi trả / hoàn tiền
+                      {t('shell.refund')}
                     </a>
                   </Text>
                 </Checkbox>
@@ -202,7 +201,7 @@ const SignUpPage = () => {
                           ? styles.primaryButtonDisabled
                           : {}),
                       }}>
-                      Tiếp tục với Email
+                      {t('auth.continueEmail')}
                     </AppButton>
                   );
                 }}
@@ -210,7 +209,7 @@ const SignUpPage = () => {
 
               <View style={styles.driverContainer}>
                 <View style={styles.driver}></View>
-                <Text style={styles.driverText}>hoặc</Text>
+                <Text style={styles.driverText}>{t('auth.or')}</Text>
                 <View style={styles.driver}></View>
               </View>
 
@@ -223,14 +222,14 @@ const SignUpPage = () => {
                   loading={isGoogleLoading}
                   style={styles.googleButton}>
                   <Icon name="google" />
-                  Đăng nhập bằng Google
+                  {t('auth.google')}
                 </AppButton>
               </View>
             </Form>
 
             <View style={styles.footer}>
-              <Text>Đã có tài khoản? </Text>
-              <Link href={`/login`}>Đăng nhập</Link>
+              <Text>{t('auth.hasAccount')}</Text>
+              <Link href={`/login`}>{t('auth.login')}</Link>
             </View>
           </View>
         </Card>

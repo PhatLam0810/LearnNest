@@ -7,6 +7,7 @@ import { asButton } from '@/utils/asButton';
 import { usePremium } from '@/modules/premium/usePremium';
 import styles from './styles';
 
+import { tNow } from '@/i18n';
 // Huy hiệu cạnh avatar ở header: chỉ hiện khi Premium còn hạn thật (admin
 // không có ngày hết hạn nên không hiện).
 const PremiumBadge: React.FC = () => {
@@ -18,7 +19,7 @@ const PremiumBadge: React.FC = () => {
       style={styles.badge}
       {...asButton(
         () => router.push('/dashboard/premium'),
-        `Thành viên Premium, còn ${info.daysLeft} ngày. Mở trang Premium`,
+        tNow('ui.premiumBadgeAria', { n: info.daysLeft }),
       )}>
       <StarFilled size={12} color="currentColor" />
       <Text style={styles.text}>Premium</Text>

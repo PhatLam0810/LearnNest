@@ -13,11 +13,13 @@ import { useResponsive } from '@/styles/responsive';
 import { typography } from '@/styles/typography';
 import { messageApi } from '@hooks';
 
+import { useT } from '@/i18n/LangProvider';
 type FieldType = {
   email: string;
 };
 
 const ForgotPasswordPage = () => {
+  const t = useT();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const contextHolder = null;
@@ -34,7 +36,7 @@ const ForgotPasswordPage = () => {
       }
     } catch (error: any) {
       console.error('Lỗi gửi OTP:', error);
-      messageApi.error(error.message || 'Gửi OTP thất bại.');
+      messageApi.error(error.message || t('auth.sendOtpFail'));
     }
   };
 
@@ -61,27 +63,23 @@ const ForgotPasswordPage = () => {
               style={styles.heroLogo}
             />
             <Text style={styles.heroTitle}>LearnNest</Text>
-            <Text style={styles.heroSlogan}>
-              Đừng lo, chuyện này thường xảy ra thôi. Nhập email để chúng tôi
-              giúp bạn lấy lại mật khẩu.
-            </Text>
+            <Text style={styles.heroSlogan}>{t('auth.forgotSlogan')}</Text>
           </View>
         )}
         <Card style={containerStyle}>
           {contextHolder}
           <View>
             <Link href="/login" className="auth-back-btn">
-              <ArrowLeftOutlined /> Quay lại đăng nhập
+              <ArrowLeftOutlined /> {t('auth.backToLogin')}
             </Link>
             <View style={styles.subContainer}>
               <Text
                 style={isMobile ? typography.titleMMobile : typography.titleM}>
-                Quên mật khẩu
+                {t('auth.forgotTitle')}
               </Text>
               <Text
                 style={isMobile ? typography.body2Mobile : typography.body2}>
-                Nhập địa chỉ email của bạn, chúng tôi sẽ gửi mã OTP để đặt lại
-                mật khẩu
+                {t('auth.forgotSub')}
               </Text>
             </View>
 
@@ -100,9 +98,9 @@ const ForgotPasswordPage = () => {
                 name={'email'}
                 labelCol={{ span: 24 }}
                 style={{ width: '100%', marginBottom: 16 }}
-                rules={[{ required: true, message: 'Vui lòng nhập email' }]}>
+                rules={[{ required: true, message: t('auth.emailRequired') }]}>
                 <AppInput
-                  placeholder="Nhập email của bạn"
+                  placeholder={t('auth.emailPlaceholder')}
                   style={{ width: '100%' }}
                 />
               </Form.Item>
@@ -117,7 +115,7 @@ const ForgotPasswordPage = () => {
                       loading={isSendOtpLoading}
                       style={styles.primaryButton}
                       htmlType="submit">
-                      Tiếp tục xác minh
+                      {t('auth.continueVerify')}
                     </AppButton>
                   );
                 }}

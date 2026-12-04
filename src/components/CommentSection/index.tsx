@@ -26,6 +26,7 @@ import type {
   CommentListResponse,
 } from '~mdDashboard/redux/RTKQuery/types';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 const REPLIES_PREVIEW_COUNT = 4;
 const MAX_COMMENT_IMAGES = 3;
@@ -33,10 +34,30 @@ const MAX_COMMENT_IMAGES = 3;
 type PendingImage = { url: string; name: string };
 
 const REPORT_REASONS: { value: string; label: string }[] = [
-  { value: 'spam', label: 'Spam / quảng cáo' },
-  { value: 'inappropriate', label: 'Ngôn từ không phù hợp' },
-  { value: 'misinformation', label: 'Nội dung sai lệch' },
-  { value: 'other', label: 'Khác' },
+  {
+    value: 'spam',
+    get label() {
+      return tNow('comp.spamQuangCao');
+    },
+  },
+  {
+    value: 'inappropriate',
+    get label() {
+      return tNow('comp.ngonTuKhongPhuHop');
+    },
+  },
+  {
+    value: 'misinformation',
+    get label() {
+      return tNow('comp.noiDungSaiLech');
+    },
+  },
+  {
+    value: 'other',
+    get label() {
+      return tNow('comp.khac');
+    },
+  },
 ];
 
 interface CommentSectionProps {
@@ -53,7 +74,7 @@ interface CommentSectionProps {
 }
 
 const displayName = (u: CommentItem['user'] | undefined, myId?: string) =>
-  u?._id === myId ? 'Bạn' : (u?.fullName ?? '').trim();
+  u?._id === myId ? tNow('comp.ban') : (u?.fullName ?? '').trim();
 
 const isTeacher = (u?: CommentItem['user']) => (u?.role?.level ?? 99) <= 2;
 
@@ -167,7 +188,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
     setText('');
     setReplyTo(null);
     setPendingImages([]);
-    messageApi.success('Đã gửi bình luận');
+    messageApi.success(tNow('comp.daGuiBinhLuan'));
   };
 
   // Bấm icon ảnh -> mở thẳng hộp thoại chọn file hệ điều hành (input file ẩn),
@@ -198,7 +219,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
       );
       setPendingImages(prev => [...prev, ...uploaded.filter(img => img.url)]);
     } catch (e: any) {
-      messageApi.error(e?.data?.message || 'Không tải được ảnh lên');
+      messageApi.error(e?.data?.message || tNow('comp.khongTaiDuocAnhLen'));
     } finally {
       setUploadingImages(false);
     }
@@ -228,7 +249,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
       setComments(prev => prev.filter(item => !deletedIds.includes(item._id)));
       socket.emit('notifyDeleted', { ids: deletedIds, postId });
     } catch (e: any) {
-      messageApi.error(e?.data?.message || 'Không xóa được bình luận');
+      messageApi.error(e?.data?.message || tNow('comp.khongXoaDuocBinhLuan'));
     }
   };
 
@@ -241,7 +262,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
       );
       socket.emit('notifyLiked', { id, postId, likes });
     } catch (e: any) {
-      messageApi.error(e?.data?.message || 'Không thực hiện được');
+      messageApi.error(e?.data?.message || tNow('comp.khongThucHienDuoc'));
     }
   };
 
@@ -254,7 +275,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
   const submitReport = async () => {
     if (!reportTarget) return;
     if (reportReason === 'other' && !reportNote.trim()) {
-      messageApi.error('Vui lòng mô tả lý do báo cáo');
+      messageApi.error(tNow('comp.vuiLongMoTaLy'));
       return;
     }
     setSubmittingReport(true);
@@ -264,10 +285,10 @@ const CommentSection: React.FC<CommentSectionProps> = ({
         reason: reportReason,
         note: reportNote.trim() || undefined,
       }).unwrap();
-      messageApi.success('Đã gửi báo cáo, cảm ơn bạn!');
+      messageApi.success(tNow('comp.daGuiBaoCaoCam'));
       setReportTarget(null);
     } catch (e: any) {
-      messageApi.error(e?.data?.message || 'Không gửi được báo cáo');
+      messageApi.error(e?.data?.message || tNow('comp.khongGuiDuocBaoCao'));
     } finally {
       setSubmittingReport(false);
     }
@@ -294,14 +315,14 @@ const CommentSection: React.FC<CommentSectionProps> = ({
         <Input.TextArea
           rows={2}
           style={styles.lexendFont}
-          placeholder="Mô tả lý do..."
+          placeholder={tNow('comp.moTaLyDo')}
           value={reportNote}
           onChange={e => setReportNote(e.target.value)}
         />
       )}
       <View style={styles.reportActions}>
         <Button size="small" onClick={() => setReportTarget(null)}>
-          Hủy
+          {tNow('comp.huy')}
         </Button>
         <Button
           size="small"
@@ -309,7 +330,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
           danger
           loading={submittingReport}
           onClick={submitReport}>
-          Gửi báo cáo
+          {tNow('comp.guiBaoCao')}
         </Button>
       </View>
     </View>
@@ -357,7 +378,11 @@ const CommentSection: React.FC<CommentSectionProps> = ({
                 ]}>
                 {displayName(c.user, userProfile?._id)}
               </Text>
-              {teacher && <Text style={styles.teacherBadge}>Giảng viên</Text>}
+              {teacher && (
+                <Text style={styles.teacherBadge}>
+                  {tNow('comp.giangVien')}
+                </Text>
+              )}
             </View>
             {!canEdit && (
               <Popover
@@ -387,13 +412,13 @@ const CommentSection: React.FC<CommentSectionProps> = ({
                 size="small"
                 type="link"
                 onClick={() => handleSaveEdit(c._id)}>
-                Lưu
+                {tNow('comp.luu')}
               </Button>
               <Button
                 size="small"
                 type="link"
                 onClick={() => setEditingId(null)}>
-                Hủy
+                {tNow('comp.huy')}
               </Button>
             </View>
           ) : (
@@ -423,12 +448,12 @@ const CommentSection: React.FC<CommentSectionProps> = ({
             <Text
               style={[styles.actionLink, isLiked && styles.likeActive]}
               onPress={() => handleToggleLike(c._id)}>
-              {isLiked ? <LikeFilled /> : <LikeOutlined />} Thích
+              {isLiked ? <LikeFilled /> : <LikeOutlined />} {tNow('comp.thich')}
               {likes.length > 0 ? ` (${likes.length})` : ''}
             </Text>
             {!isReply && (
               <Text style={styles.actionLink} onPress={() => setReplyTo(c)}>
-                Trả lời
+                {tNow('comp.traLoi')}
               </Text>
             )}
             {canEdit && editingId !== c._id && (
@@ -438,14 +463,14 @@ const CommentSection: React.FC<CommentSectionProps> = ({
                   setEditingId(c._id);
                   setEditingText(c.commentText);
                 }}>
-                <EditOutlined /> Sửa
+                <EditOutlined /> {tNow('comp.sua')}
               </Text>
             )}
             {canDelete && (
               <Text
                 style={[styles.actionLink, styles.deleteLink]}
                 onPress={() => handleDelete(c._id)}>
-                <DeleteOutlined /> Xóa
+                <DeleteOutlined /> {tNow('comp.xoa')}
               </Text>
             )}
           </View>
@@ -456,7 +481,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
               onPress={() =>
                 setExpandedReplies(prev => new Set(prev).add(c._id))
               }>
-              Xem thêm {hiddenCount} câu trả lời
+              {tNow('comp.xemThem')} {hiddenCount} {tNow('comp.cauTraLoi')}
             </Text>
           )}
           {!isReply &&
@@ -471,7 +496,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
                     return next;
                   })
                 }>
-                Thu gọn
+                {tNow('comp.thuGon')}
               </Text>
             )}
         </View>
@@ -484,10 +509,11 @@ const CommentSection: React.FC<CommentSectionProps> = ({
       {replyTo && (
         <View style={styles.replyingBanner}>
           <Text style={styles.replyingText}>
-            Đang trả lời {displayName(replyTo.user, userProfile?._id)}
+            {tNow('comp.dangTraLoi')}{' '}
+            {displayName(replyTo.user, userProfile?._id)}
           </Text>
           <Text style={styles.actionLink} onPress={() => setReplyTo(null)}>
-            Hủy
+            {tNow('comp.huy')}
           </Text>
         </View>
       )}
@@ -534,7 +560,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
               <AppInput
                 type="TextArea"
                 autoSize={{ minRows: 2, maxRows: 6 }}
-                placeholder="Đặt câu hỏi cho giảng viên hoặc chia sẻ cách bạn hiểu bài này..."
+                placeholder={tNow('comp.datCauHoiChoGiang')}
                 value={text}
                 onChange={e => setText(e.target.value)}
                 style={{ height: 'auto', minHeight: 64, paddingRight: 40 }}
@@ -562,14 +588,14 @@ const CommentSection: React.FC<CommentSectionProps> = ({
             </View>
             <View style={styles.composerFooterRow}>
               <Text style={styles.composerHint}>
-                Câu hỏi được giảng viên trả lời trong 24 giờ.
+                {tNow('comp.cauHoiDuocGiangVien')}
               </Text>
               <Button
                 type="primary"
                 style={styles.sendTextButton}
                 disabled={!text.trim()}
                 onClick={handleSend}>
-                Gửi bình luận
+                {tNow('comp.guiBinhLuan')}
               </Button>
             </View>
           </View>
@@ -580,7 +606,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
             <AppInput
               type="TextArea"
               autoSize={{ minRows: 1, maxRows: 6 }}
-              placeholder="Nhập bình luận mới của bạn"
+              placeholder={tNow('comp.nhapBinhLuanMoiCua')}
               value={text}
               onChange={e => setText(e.target.value)}
               onKeyDown={e => {
@@ -624,9 +650,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
 
       <View style={inline ? styles.listInline : styles.list}>
         {!loading && topLevel.length === 0 && (
-          <Text style={styles.empty}>
-            Chưa có bình luận nào — hãy là người đầu tiên.
-          </Text>
+          <Text style={styles.empty}>{tNow('comp.chuaCoBinhLuanNao')}</Text>
         )}
         {topLevel.map(c =>
           inline ? (
@@ -651,7 +675,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({
           khi KHÔNG dùng dạng tab (vd màn quiz vẫn dùng nút này). */}
       <View style={styles.inlineTrigger} onClick={() => setOpen(true)}>
         <MessageOutlined style={{ color: '#fff', fontSize: 14 }} />
-        <Text style={styles.fabText}>Hỏi đáp</Text>
+        <Text style={styles.fabText}>{tNow('comp.hoiDap')}</Text>
         {comments.length > 0 && (
           <Text style={styles.fabBadge}>{comments.length}</Text>
         )}
@@ -659,7 +683,9 @@ const CommentSection: React.FC<CommentSectionProps> = ({
 
       <Drawer
         title={
-          <Text style={styles.headerTitle}>{comments.length} bình luận</Text>
+          <Text style={styles.headerTitle}>
+            {comments.length} {tNow('comp.binhLuan')}
+          </Text>
         }
         placement="right"
         width={480}

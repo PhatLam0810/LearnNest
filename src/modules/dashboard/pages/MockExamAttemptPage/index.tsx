@@ -13,6 +13,7 @@ import { useResponsive } from '@/styles/responsive';
 import { asButton } from '@/utils/asButton';
 import { useExamExitGuard } from '~mdDashboard/utils/useExamExitGuard';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 const { Countdown } = Statistic;
 
@@ -66,13 +67,13 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
       await submitAttempt(attemptId).unwrap();
       allowExit();
       if (isAutoExpire) {
-        messageApi.warning('Đã hết giờ làm bài! Hệ thống đã tự động nộp bài.');
+        messageApi.warning(tNow('learn.daHetGioLamBai'));
       } else {
-        messageApi.success('Đã nộp bài thi thử thành công!');
+        messageApi.success(tNow('learn.daNopBaiThiThu'));
       }
       refetch();
     } catch {
-      messageApi.error('Nộp bài thi thất bại, vui lòng thử lại');
+      messageApi.error(tNow('learn.nopBaiThiThatBai'));
     }
   };
 
@@ -84,7 +85,7 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
     );
   }
   if (!data) {
-    return <Empty description="Không tìm thấy phiên thi thử" />;
+    return <Empty description={tNow('learn.khongTimThayPhienThi')} />;
   }
 
   if (data.status !== 'in_progress') {
@@ -110,17 +111,17 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
     <View style={isMobile ? styles.pageMobile : styles.page}>
       {/* Modal cảnh báo thoát */}
       <Modal
-        title="Thoát bài thi?"
+        title={tNow('learn.thoatBaiThi')}
         open={showExitWarning}
-        okText="Thoát"
-        cancelText="Tiếp tục thi"
+        okText={tNow('learn.thoat')}
+        cancelText={tNow('learn.tiepTucThi')}
         okButtonProps={{ danger: true }}
         onCancel={cancelExit}
         onOk={confirmExit}>
         <p>
-          Bài thi đang trong tiến trình. Nếu thoát bây giờ,{' '}
-          <strong>kết quả các bài chưa nộp sẽ không được ghi nhận</strong>. Thời
-          gian vẫn tiếp tục chạy.
+          {tNow('learn.baiThiDangTrongTien')}{' '}
+          <strong>{tNow('learn.ketQuaCacBaiChua')}</strong>
+          {tNow('learn.thoiGianVanTiepTuc')}
         </p>
       </Modal>
 
@@ -129,8 +130,8 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
         <View style={styles.headerLeft}>
           <View
             style={styles.backButton}
-            {...asButton(requestExit, 'Thoát bài thi')}>
-            <Text style={styles.backButtonText}>← Thoát</Text>
+            {...asButton(requestExit, tNow('learn.thoatBaiThi2'))}>
+            <Text style={styles.backButtonText}>{tNow('learn.thoat2')}</Text>
           </View>
 
           <View
@@ -147,8 +148,8 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
               {data.title}
             </Text>
             <Text style={styles.subtitle}>
-              {subjectLabel(data.subject)} · {totalTasksCount} bài ·{' '}
-              {data.durationMinutes} phút
+              {subjectLabel(data.subject)} · {totalTasksCount}{' '}
+              {tNow('learn.bai5')} {data.durationMinutes} {tNow('learn.phut2')}
             </Text>
           </View>
         </View>
@@ -164,7 +165,7 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
               <strong style={{ fontWeight: '600' }}>
                 {submittedTasksCount}/{totalTasksCount}
               </strong>{' '}
-              đã nộp
+              {tNow('learn.daNop')}
             </Text>
             <View
               role="progressbar"
@@ -184,7 +185,7 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
           {/* Đồng hồ đếm ngược */}
           <View
             role="timer"
-            aria-label="Thời gian thi còn lại"
+            aria-label={tNow('learn.thoiGianThiConLai')}
             style={{
               ...styles.timerBox,
               ...(isTimeWarning ? styles.timerBoxWarning : {}),
@@ -202,15 +203,15 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
               }}
             />
             <Text style={styles.timerLabel}>
-              {isTimeWarning ? 'Sắp hết giờ' : 'còn lại'}
+              {isTimeWarning ? tNow('learn.sapHetGio') : tNow('learn.conLai')}
             </Text>
           </View>
 
           <Popconfirm
-            title="Nộp bài thi thử?"
-            description="Sau khi nộp sẽ không làm thêm được bài nào trong đề này nữa."
-            okText="Nộp bài"
-            cancelText="Làm tiếp"
+            title={tNow('learn.nopBaiThiThu')}
+            description={tNow('learn.sauKhiNopSeKhong')}
+            okText={tNow('learn.nopBai')}
+            cancelText={tNow('learn.lamTiep')}
             okButtonProps={{ danger: true, loading: isSubmitting }}
             onConfirm={() => handleSubmit(false)}>
             <Button
@@ -218,7 +219,7 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
               danger
               loading={isSubmitting}
               style={{ height: 40, borderRadius: 8, fontWeight: 500 }}>
-              Nộp bài thi
+              {tNow('learn.nopBaiThi')}
             </Button>
           </Popconfirm>
         </View>
@@ -236,9 +237,11 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
                 onClick={() => setActiveTaskId(t.taskId)}
                 {...asButton(
                   () => setActiveTaskId(t.taskId),
-                  `Chuyển đến bài ${idx + 1}: ${t.title}`,
+                  tNow('learn.chuyenDenBai', { p0: idx + 1, p1: t.title }),
                 )}>
-                <Text style={styles.chipNumber}>Bài {idx + 1}</Text>
+                <Text style={styles.chipNumber}>
+                  {tNow('learn.bai')} {idx + 1}
+                </Text>
                 {t.submitted ? (
                   <Text style={{ color: 'var(--color-success)', fontSize: 12 }}>
                     ✓
@@ -260,9 +263,11 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
         {!isMobile && (
           <View style={styles.sidebar}>
             <View style={styles.sidebarHeader}>
-              <Text style={styles.sidebarTitle}>Bài trong đề</Text>
+              <Text style={styles.sidebarTitle}>
+                {tNow('learn.baiTrongDe')}
+              </Text>
               <Text style={styles.sidebarCount}>
-                {submittedTasksCount}/{totalTasksCount} đã nộp
+                {submittedTasksCount}/{totalTasksCount} {tNow('learn.daNop')}
               </Text>
             </View>
             <View style={styles.taskList}>
@@ -275,7 +280,7 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
                     onClick={() => setActiveTaskId(t.taskId)}
                     {...asButton(
                       () => setActiveTaskId(t.taskId),
-                      `Bài ${idx + 1}: ${t.title}`,
+                      tNow('learn.bai6', { p0: idx + 1, p1: t.title }),
                     )}>
                     <View
                       style={[
@@ -302,7 +307,7 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
                           borderRadius: 10,
                           flexShrink: 0,
                         }}>
-                        ✓ Đã nộp
+                        {tNow('learn.daNop2')}
                       </Tag>
                     ) : (
                       <Tag
@@ -311,7 +316,7 @@ const MockExamAttemptPage: React.FC<Props> = ({ attemptId }) => {
                           borderRadius: 10,
                           flexShrink: 0,
                         }}>
-                        ○ Chưa làm
+                        {tNow('learn.chuaLam')}
                       </Tag>
                     )}
                   </View>
@@ -351,26 +356,30 @@ const MockExamResultView: React.FC<{ attemptId: string }> = ({ attemptId }) => {
       </View>
     );
   }
-  if (!data) return <Empty description="Không tìm thấy kết quả" />;
+  if (!data) return <Empty description={tNow('learn.khongTimThayKetQua')} />;
 
   return (
     <View style={isMobile ? styles.pageMobile : styles.page}>
       <View
         style={styles.backButton}
         onClick={() => router.push('/dashboard/practice')}
-        {...asButton(() => router.push('/dashboard/practice'), 'Quay lại')}>
-        <Text style={styles.backButtonText}>← Quay lại</Text>
+        {...asButton(
+          () => router.push('/dashboard/practice'),
+          tNow('learn.quayLai'),
+        )}>
+        <Text style={styles.backButtonText}>{tNow('learn.quayLai2')}</Text>
       </View>
 
       {/* Card tổng điểm */}
       <View style={styles.resultHeaderCard}>
         <View style={styles.resultHeaderLeft}>
           <Text style={isMobile ? styles.titleMobile : styles.title}>
-            {data.title} — Kết quả
+            {data.title} {tNow('learn.ketQua')}
           </Text>
           <Text style={styles.subtitle}>
-            Đã làm {data.attemptedTasks}/{data.totalTasks} bài
-            {data.status === 'expired' ? ' (hết giờ nộp tự động)' : ''}
+            {tNow('learn.daLam')} {data.attemptedTasks}/{data.totalTasks}{' '}
+            {tNow('learn.bai4')}
+            {data.status === 'expired' ? tNow('learn.hetGioNopTuDong') : ''}
           </Text>
         </View>
 
@@ -392,7 +401,7 @@ const MockExamResultView: React.FC<{ attemptId: string }> = ({ attemptId }) => {
               borderRadius: 16,
               fontWeight: 600,
             }}>
-            {data.overallIsPass ? '✓ Đạt' : '✕ Chưa đạt'}
+            {data.overallIsPass ? tNow('learn.dat2') : tNow('learn.chuaDat')}
           </Tag>
         </View>
       </View>
@@ -402,20 +411,21 @@ const MockExamResultView: React.FC<{ attemptId: string }> = ({ attemptId }) => {
         <View key={t.taskId} style={styles.resultTaskCard}>
           <View style={styles.resultTaskHeader}>
             <Text style={styles.resultTaskTitle}>
-              Bài {idx + 1}: {t.title}
+              {tNow('learn.bai')} {idx + 1}: {t.title}
             </Text>
             {!t.attempted ? (
-              <Tag style={{ borderRadius: 10 }}>Chưa làm</Tag>
+              <Tag style={{ borderRadius: 10 }}>{tNow('learn.chuaLam2')}</Tag>
             ) : (
               <View
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Text style={styles.resultTaskScore}>
-                  {t.score?.toFixed(1)}/10 điểm
+                  {t.score?.toFixed(1)}
+                  {tNow('learn.n10Diem')}
                 </Text>
                 <Tag
                   color={t.isPass ? 'success' : 'error'}
                   style={{ borderRadius: 10 }}>
-                  {t.isPass ? '✓ Đạt' : '✕ Chưa đạt'}
+                  {t.isPass ? tNow('learn.dat2') : tNow('learn.chuaDat')}
                 </Tag>
               </View>
             )}
@@ -433,7 +443,9 @@ const MockExamResultView: React.FC<{ attemptId: string }> = ({ attemptId }) => {
 
       {/* Thảo luận chung cho cả đề thi thử */}
       <View style={styles.discussionBox}>
-        <Text style={styles.discussionTitle}>Thảo luận về đề thi này</Text>
+        <Text style={styles.discussionTitle}>
+          {tNow('learn.thaoLuanVeDeThi')}
+        </Text>
         <CommentSection postId={data.examId} type="MockExam" inline />
       </View>
     </View>

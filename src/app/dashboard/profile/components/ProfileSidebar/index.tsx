@@ -7,6 +7,7 @@ import { messageApi } from '@hooks';
 import { useAppDispatch, useAppSelector } from '@redux';
 import { authAction, authQuery } from '~mdAuth/redux';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 const MAX_AVATAR_SIZE_MB = 5;
 
@@ -18,11 +19,13 @@ const beforeUploadAvatar: NonNullable<
   React.ComponentProps<typeof AppUploadToServer>['beforeUpload']
 > = file => {
   if (!file.type.startsWith('image/')) {
-    messageApi.error('Chỉ chọn được file ảnh cho ảnh đại diện');
+    messageApi.error(tNow('page.chiChonDuocFileAnh'));
     return false;
   }
   if (file.size > MAX_AVATAR_SIZE_MB * 1024 * 1024) {
-    messageApi.error(`Ảnh đại diện phải nhỏ hơn ${MAX_AVATAR_SIZE_MB}MB`);
+    messageApi.error(
+      tNow('page.anhDaiDienPhaiNho', { p0: MAX_AVATAR_SIZE_MB }),
+    );
     return false;
   }
   return true;
@@ -72,7 +75,9 @@ const ProfileSidebar = () => {
             cursor: 'pointer',
           }}>
           <View style={styles.changeAvatarBtn}>
-            <Text style={styles.changeAvatarText}>Đổi ảnh đại diện</Text>
+            <Text style={styles.changeAvatarText}>
+              {tNow('page.doiAnhDaiDien')}
+            </Text>
           </View>
         </button>
       </AppUploadToServer>

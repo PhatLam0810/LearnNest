@@ -48,6 +48,8 @@ import { useSocket } from '@hooks/useSocket';
 import { dashboardQuery } from '~mdDashboard/redux';
 import { NotificationItem } from '~mdDashboard/redux/RTKQuery/types';
 
+import { useT } from '@/i18n/LangProvider';
+import LangToggle from '@components/LangToggle';
 dayjs.extend(relativeTime);
 
 const { Header } = Layout;
@@ -68,6 +70,7 @@ const NOTIF_DOT_COLOR: Record<string, string> = {
 
 const HeaderLayout: React.FC = ({}) => {
   const screens = useBreakpoint();
+  const t = useT();
   const pathname = usePathname();
   const dispatch = useDispatch();
   const [isCoursesDropdownOpen, setIsCoursesDropdownOpen] = useState(false);
@@ -156,16 +159,19 @@ const HeaderLayout: React.FC = ({}) => {
   const renderNotificationDropdown = () => (
     <div className="notification-dropdown-panel">
       <div className="dropdown-header">
-        <h3>Thông báo{unreadCount > 0 ? ` (${unreadCount})` : ''}</h3>
+        <h3>
+          {t('shell.notifications')}
+          {unreadCount > 0 ? ` (${unreadCount})` : ''}
+        </h3>
         {unreadCount > 0 && (
           <span className="see-all-btn" onClick={handleMarkAllRead}>
-            Đánh dấu tất cả đã đọc
+            {t('shell.markAllRead')}
           </span>
         )}
       </div>
       <div className="dropdown-body">
         {notifItems.length === 0 ? (
-          <div className="notification-empty">Không có thông báo mới.</div>
+          <div className="notification-empty">{t('shell.noNotifications')}</div>
         ) : (
           notifItems.map(item => (
             <div
@@ -186,7 +192,7 @@ const HeaderLayout: React.FC = ({}) => {
                   {item.isRead ? (
                     ''
                   ) : (
-                    <span className="sr-only">Chưa đọc: </span>
+                    <span className="sr-only">{t('shell.unreadPrefix')}</span>
                   )}
                   {item.title}
                 </div>
@@ -205,7 +211,7 @@ const HeaderLayout: React.FC = ({}) => {
         <div
           className="notification-see-all"
           onClick={handleSeeAllNotifications}>
-          Xem tất cả
+          {t('shell.seeAll')}
         </div>
       )}
     </div>
@@ -220,18 +226,18 @@ const HeaderLayout: React.FC = ({}) => {
   const renderMyCoursesDropdown = () => (
     <div className="my-courses-dropdown-panel">
       <div className="dropdown-header">
-        <h3>Khóa học của tôi</h3>
+        <h3>{t('shell.myCourses')}</h3>
         <span
           className="see-all-btn"
           onClick={() => handleNavigate('/dashboard/my-courses')}>
-          Xem tất cả
+          {t('shell.seeAll')}
         </span>
       </div>
       <div className="dropdown-body">
         {loadingCourses ? (
-          <div className="loading-state">Đang tải dữ liệu...</div>
+          <div className="loading-state">{t('shell.loading')}</div>
         ) : !Array.isArray(myCourses) || myCourses.length === 0 ? (
-          <div className="empty-state">Bạn chưa bắt đầu khóa học nào.</div>
+          <div className="empty-state">{t('shell.noCourses')}</div>
         ) : (
           myCourses
             .filter(course => course && course.lessonId)
@@ -255,7 +261,7 @@ const HeaderLayout: React.FC = ({}) => {
       ? [
           {
             key: 'admin',
-            label: 'Quản trị',
+            label: t('shell.admin'),
             icon: <ControlOutlined />,
             onClick: () => router.push('/dashboard/admin/'),
           },
@@ -263,37 +269,37 @@ const HeaderLayout: React.FC = ({}) => {
       : [
           {
             key: 'my-notes',
-            label: 'Ghi chú của tôi',
+            label: t('shell.myNotes'),
             icon: <FileTextOutlined />,
             onClick: () => router.push('/dashboard/my-notes'),
           },
           {
             key: 'saved',
-            label: 'Đã lưu',
+            label: t('shell.saved'),
             icon: <StarOutlined />,
             onClick: () => router.push('/dashboard/saved'),
           },
           {
             key: 'my-qa',
-            label: 'Hỏi đáp của tôi',
+            label: t('shell.myQa'),
             icon: <QuestionCircleOutlined />,
             onClick: () => router.push('/dashboard/my-qa'),
           },
           {
             key: 'my-assignments',
-            label: 'Bài được giao',
+            label: t('shell.assignments'),
             icon: <CarryOutOutlined />,
             onClick: () => router.push('/dashboard/my-assignments'),
           },
           {
             key: 'achievements',
-            label: 'Thành tích',
+            label: t('shell.achievements'),
             icon: <TrophyOutlined />,
             onClick: () => router.push('/dashboard/achievements'),
           },
           {
             key: 'leaderboard',
-            label: 'Xếp hạng',
+            label: t('shell.leaderboard'),
             icon: <BarChartOutlined />,
             onClick: () => router.push('/dashboard/leaderboard'),
           },
@@ -301,14 +307,14 @@ const HeaderLayout: React.FC = ({}) => {
 
     {
       key: 'profile',
-      label: 'Cài đặt',
+      label: t('shell.settings'),
       icon: <UserOutlined />,
       onClick: () => router.push('/dashboard/profile'),
     },
 
     {
       key: 'logout',
-      label: 'Đăng xuất',
+      label: t('shell.logout'),
       icon: <LogoutOutlined />,
       onClick: () => dispatch(authAction.logout()),
     },
@@ -324,7 +330,7 @@ const HeaderLayout: React.FC = ({}) => {
               <Button
                 type="text"
                 icon={<MenuOutlined />}
-                aria-label="Mở menu điều hướng"
+                aria-label={t('shell.openNav')}
                 onClick={() => setOpen(true)}
               />
             )}
@@ -332,7 +338,7 @@ const HeaderLayout: React.FC = ({}) => {
             {/* LOGO */}
             <div
               className="header-logo"
-              {...asButton(() => router.push(homeHref), 'Về trang chủ')}
+              {...asButton(() => router.push(homeHref), t('shell.goHome'))}
               onClick={() => router.push(homeHref)}>
               <div className="header-logo-image-wrap">
                 <Image
@@ -368,10 +374,8 @@ const HeaderLayout: React.FC = ({}) => {
                   type="text"
                   className="my-courses-nav-btn"
                   disabled={isMyCoursesPage}
-                  title={
-                    isMyCoursesPage ? 'Bạn đang ở trang Khóa học của tôi' : ''
-                  }>
-                  Khóa học của tôi
+                  title={isMyCoursesPage ? t('shell.onMyCoursesPage') : ''}>
+                  {t('shell.myCourses')}
                 </Button>
               </Dropdown>
             )}
@@ -392,14 +396,15 @@ const HeaderLayout: React.FC = ({}) => {
                     icon={<BellOutlined size={22} strokeWidth={1.8} />}
                     aria-label={
                       unreadCount > 0
-                        ? `Thông báo (${unreadCount} chưa đọc)`
-                        : 'Thông báo'
+                        ? t('shell.notificationsUnread', { count: unreadCount })
+                        : t('shell.notifications')
                     }
                     className="notification-bell-btn"
                   />
                 </Badge>
               </Dropdown>
             )}
+            {!isAdmin && <LangToggle />}
             {!isAdmin && <PremiumBadge />}
             <Dropdown
               trigger={['hover', 'click']}
@@ -407,7 +412,7 @@ const HeaderLayout: React.FC = ({}) => {
               {/* Nút thật để Tab focus được và Enter/Space mở menu. */}
               <button
                 type="button"
-                aria-label="Menu tài khoản"
+                aria-label={t('shell.accountMenu')}
                 aria-haspopup="menu"
                 style={{
                   display: 'flex',
@@ -461,7 +466,7 @@ const HeaderLayout: React.FC = ({}) => {
           {!isAdmin && (
             <>
               <Button block onClick={() => router.push('/dashboard/home')}>
-                Trang Chủ
+                {t('shell.home')}
               </Button>
               <Button
                 block
@@ -469,7 +474,7 @@ const HeaderLayout: React.FC = ({}) => {
                   setOpen(false);
                   router.push('/dashboard/lesson');
                 }}>
-                Khóa Học
+                {t('shell.courses')}
               </Button>
               <Button
                 block
@@ -477,7 +482,7 @@ const HeaderLayout: React.FC = ({}) => {
                   setOpen(false);
                   router.push('/dashboard/library');
                 }}>
-                Thư Viện
+                {t('shell.library')}
               </Button>
               <Button
                 block
@@ -485,7 +490,7 @@ const HeaderLayout: React.FC = ({}) => {
                   setOpen(false);
                   router.push('/dashboard/my-roadmap');
                 }}>
-                Lộ Trình AI
+                {t('shell.aiRoadmap')}
               </Button>
               <Button
                 block
@@ -493,7 +498,7 @@ const HeaderLayout: React.FC = ({}) => {
                   setOpen(false);
                   router.push('/dashboard/practice');
                 }}>
-                Thực Hành MOS
+                {t('shell.mosPractice')}
               </Button>
             </>
           )}
@@ -504,7 +509,7 @@ const HeaderLayout: React.FC = ({}) => {
                 setOpen(false);
                 router.push('/dashboard/my-courses');
               }}>
-              Khóa học của tôi
+              {t('shell.myCourses')}
             </Button>
           )}
           {!isAdmin && (
@@ -514,7 +519,7 @@ const HeaderLayout: React.FC = ({}) => {
                 setOpen(false);
                 router.push('/dashboard/my-notes');
               }}>
-              Ghi chú của tôi
+              {t('shell.myNotes')}
             </Button>
           )}
           {!isAdmin && (
@@ -524,7 +529,7 @@ const HeaderLayout: React.FC = ({}) => {
                 setOpen(false);
                 router.push('/dashboard/saved');
               }}>
-              Đã lưu
+              {t('shell.saved')}
             </Button>
           )}
           {!isAdmin && (
@@ -534,7 +539,7 @@ const HeaderLayout: React.FC = ({}) => {
                 setOpen(false);
                 router.push('/dashboard/my-qa');
               }}>
-              Hỏi đáp của tôi
+              {t('shell.myQa')}
             </Button>
           )}
           {!isAdmin && (
@@ -544,7 +549,7 @@ const HeaderLayout: React.FC = ({}) => {
                 setOpen(false);
                 router.push('/dashboard/my-assignments');
               }}>
-              Bài được giao
+              {t('shell.assignments')}
             </Button>
           )}
           {!isAdmin && (
@@ -554,7 +559,7 @@ const HeaderLayout: React.FC = ({}) => {
                 setOpen(false);
                 router.push('/dashboard/achievements');
               }}>
-              Thành tích
+              {t('shell.achievements')}
             </Button>
           )}
           {!isAdmin && (
@@ -564,7 +569,7 @@ const HeaderLayout: React.FC = ({}) => {
                 setOpen(false);
                 router.push('/dashboard/leaderboard');
               }}>
-              Xếp hạng
+              {t('shell.leaderboard')}
             </Button>
           )}
           {!isAdmin && (
@@ -574,7 +579,7 @@ const HeaderLayout: React.FC = ({}) => {
                 setOpen(false);
                 router.push('/dashboard/mock-exam/history');
               }}>
-              Lịch sử thi thử
+              {t('shell.mockHistory')}
             </Button>
           )}
           <Button
@@ -583,11 +588,11 @@ const HeaderLayout: React.FC = ({}) => {
               setOpen(false);
               router.push('/dashboard/profile');
             }}>
-            Cài Đặt
+            {t('shell.settings')}
           </Button>
 
           <Button danger block onClick={() => dispatch(authAction.logout())}>
-            Đăng xuất
+            {t('shell.logout')}
           </Button>
         </div>
       </Drawer>

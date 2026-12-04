@@ -22,6 +22,7 @@ import { dashboardQuery } from '~mdDashboard/redux';
 import { useAppSelector } from '@redux';
 import { useResponsive } from '@/styles/responsive';
 import { useSearchContext } from '@components/SearchContext';
+import { tNow } from '@/i18n';
 
 // react-player và PdfLessonViewer (react-pdf) chỉ cần khi modal xem trước mở
 // đúng loại Video/PDF - tách khỏi bundle chính của trang danh sách.
@@ -36,20 +37,48 @@ const PdfLessonViewer = dynamic(
 const TYPE_META: Record<string, { label: string; icon: React.ReactNode }> = {
   Video: { label: 'Video', icon: <PlayCircleOutlined /> },
   Youtube: { label: 'Video', icon: <PlayCircleOutlined /> },
-  PDF: { label: 'Tài liệu PDF', icon: <FilePdfOutlined /> },
-  Text: { label: 'Bài tập ôn tập', icon: <FileTextOutlined /> },
-  Image: { label: 'Hình ảnh', icon: <PictureOutlined /> },
+  PDF: {
+    get label() {
+      return tNow('page.taiLieuPdf');
+    },
+    icon: <FilePdfOutlined />,
+  },
+  Text: {
+    get label() {
+      return tNow('page.baiTapOnTap');
+    },
+    icon: <FileTextOutlined />,
+  },
+  Image: {
+    get label() {
+      return tNow('page.hinhAnh');
+    },
+    icon: <PictureOutlined />,
+  },
 };
 
 // Các pill lọc theo loại nội dung thật (Library.type) — không dùng
 // LibraryType (bảng riêng, hiện chưa có dữ liệu seed nào trong DB).
 const TYPE_FILTERS: { key: string; label: string; filter?: any }[] = [
-  { key: 'all', label: 'Tất cả' },
+  {
+    key: 'all',
+    get label() {
+      return tNow('page.tatCa');
+    },
+  },
   { key: 'pdf', label: 'PDF', filter: { type: 'PDF' } },
-  { key: 'exercise', label: 'Bài tập', filter: { type: 'Text' } },
+  {
+    key: 'exercise',
+    get label() {
+      return tNow('page.baiTap');
+    },
+    filter: { type: 'Text' },
+  },
   {
     key: 'recorded',
-    label: 'Ghi hình lớp học',
+    get label() {
+      return tNow('page.ghiHinhLopHoc');
+    },
     filter: { type: { $in: ['Video', 'Youtube'] } },
   },
 ];
@@ -191,7 +220,7 @@ const LibraryList = () => {
       setOpen(false);
       setQuizResult(res);
     } catch {
-      messageApi.error('Nộp bài thất bại, vui lòng thử lại.');
+      messageApi.error(tNow('page.nopBaiThatBaiVui'));
     }
   };
 
@@ -243,7 +272,7 @@ const LibraryList = () => {
               padding: 24,
             }}>
             <Text style={{ color: '#6b7280' }}>
-              Loại nội dung này chưa hỗ trợ xem trước.
+              {tNow('page.loaiNoiDungNayChua')}
             </Text>
           </View>
         );
@@ -256,9 +285,9 @@ const LibraryList = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.pageTitle}>Thư Viện</Text>
+        <Text style={styles.pageTitle}>{tNow('page.thuVien')}</Text>
         <Text style={styles.pageSubtitle}>
-          {currentData?.totalRecords ?? listItem.length} tài liệu
+          {currentData?.totalRecords ?? listItem.length} {tNow('page.taiLieu')}
         </Text>
       </View>
 
@@ -286,27 +315,31 @@ const LibraryList = () => {
         {!isMobile && (
           <View style={styles.tableHeaderRow}>
             <Text style={[styles.tableHeaderCell, styles.colDoc]}>
-              Tài liệu
+              {tNow('page.taiLieu2')}
             </Text>
-            <Text style={[styles.tableHeaderCell, styles.colType]}>Loại</Text>
+            <Text style={[styles.tableHeaderCell, styles.colType]}>
+              {tNow('page.loai')}
+            </Text>
             <Text style={[styles.tableHeaderCell, styles.colDate]}>
-              Cập nhật
+              {tNow('page.capNhat')}
             </Text>
           </View>
         )}
         {listItem.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>Chưa có tài liệu nào</Text>
+            <Text style={styles.emptyTitle}>
+              {tNow('page.chuaCoTaiLieuNao')}
+            </Text>
             <Text style={styles.emptyDesc}>
               {activeType
-                ? 'Không tìm thấy tài liệu nào thuộc danh mục này.'
-                : 'Thư viện hiện chưa có tài liệu nào được công bố.'}
+                ? tNow('page.khongTimThayTaiLieu')
+                : tNow('page.thuVienHienChuaCo')}
             </Text>
             {activeType ? (
               <AppButton
                 onClick={() => setActiveType('')}
                 style={{ width: 'auto' }}>
-                Xem tất cả tài liệu
+                {tNow('page.xemTatCaTaiLieu')}
               </AppButton>
             ) : null}
           </View>
@@ -358,7 +391,7 @@ const LibraryList = () => {
                 <AppButton
                   style={{ width: 'auto' }}
                   onClick={() => fetchData()}>
-                  Xem thêm
+                  {tNow('page.xemThem')}
                 </AppButton>
               </View>
             )}
@@ -391,7 +424,7 @@ const LibraryList = () => {
               <View style={sx.headerLeft}>
                 <span style={sx.headerIcon}>{meta?.icon}</span>
                 <Text numberOfLines={1} style={sx.headerTitle}>
-                  {selectedItem?.title || 'Nội dung'}
+                  {selectedItem?.title || tNow('page.noiDung')}
                 </Text>
                 {meta ? <span style={sx.badge}>{meta.label}</span> : null}
               </View>
@@ -399,7 +432,7 @@ const LibraryList = () => {
                 shape="circle"
                 icon={<CloseOutlined />}
                 onClick={closeModal}
-                aria-label="Đóng"
+                aria-label={tNow('page.dong')}
                 style={sx.closeBtn}
               />
             </View>
@@ -414,7 +447,9 @@ const LibraryList = () => {
         centered
         onCancel={() => setQuizResult(null)}
         title={
-          quizResult?.isPass ? 'Hoàn thành bài tập 🎉' : 'Chưa đạt, thử lại nhé'
+          quizResult?.isPass
+            ? tNow('page.hoanThanhBaiTap')
+            : tNow('page.chuaDatThuLaiNhe')
         }
         footer={[
           <AppButton
@@ -426,17 +461,17 @@ const LibraryList = () => {
               color: '#fff',
             }}
             onClick={() => setQuizResult(null)}>
-            Đóng
+            {tNow('page.dong')}
           </AppButton>,
         ]}>
         {quizResult ? (
           <View style={{ gap: 8 }}>
             <Text>
-              Đúng <b>{quizResult.correctCount}</b>/{quizResult.totalQuestions}{' '}
-              câu
+              {tNow('page.dung')} <b>{quizResult.correctCount}</b>/
+              {quizResult.totalQuestions} {tNow('page.cau')}
             </Text>
             <Text>
-              Điểm: <b>{quizResult.score}</b>
+              {tNow('page.diem')} <b>{quizResult.score}</b>
             </Text>
             {quizResult.feedback ? (
               <Text style={{ color: '#6b7280', whiteSpace: 'pre-wrap' }}>

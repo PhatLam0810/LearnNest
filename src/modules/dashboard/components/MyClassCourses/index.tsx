@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import { dashboardQuery } from '~mdDashboard/redux';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 // "Khóa học của lớp tôi": khóa được phân cho lớp đang hoạt động mà học viên
 // thuộc, kèm hạn hoàn thành và tiến độ của riêng mình. Không có lớp nào (vd
@@ -20,7 +21,7 @@ const MyClassCourses: React.FC = () => {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.title}>Khóa học của lớp tôi</Text>
+      <Text style={styles.title}>{tNow('study.khoaHocCuaLopToi')}</Text>
       <View style={styles.list}>
         {rows.map(row => {
           const ended = !!row.endAt && dayjs(row.endAt).isBefore(dayjs());
@@ -34,7 +35,7 @@ const MyClassCourses: React.FC = () => {
                 <Text style={ended ? styles.deadlineEnded : styles.deadline}>
                   {row.endAt
                     ? `${ended ? 'Đã hết hạn' : 'Hạn hoàn thành'} ${dayjs(row.endAt).format('DD/MM/YYYY')}`
-                    : 'Không giới hạn thời gian'}
+                    : tNow('study.khongGioiHanThoiGian')}
                 </Text>
               </View>
               <View style={styles.progressBox}>
@@ -49,7 +50,9 @@ const MyClassCourses: React.FC = () => {
                 onClick={() =>
                   router.push(`/dashboard/home/lesson/${row.lessonId}`)
                 }>
-                {row.percent > 0 ? 'Học tiếp' : 'Bắt đầu học'}
+                {row.percent > 0
+                  ? tNow('study.hocTiep')
+                  : tNow('study.batDauHoc')}
               </button>
             </View>
           );

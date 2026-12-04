@@ -8,6 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { tNow } from '@/i18n';
 
 type ScoreHistoryChartProps = {
   data: { label: string; score: number; name: string }[];
@@ -35,7 +36,7 @@ const ScoreHistoryChart: React.FC<ScoreHistoryChartProps> = ({ data }) => (
       <Tooltip
         formatter={(value: number, _key, item) => [
           value,
-          item?.payload?.name || 'Điểm',
+          item?.payload?.name || tNow('page.diem2'),
         ]}
       />
       <Line

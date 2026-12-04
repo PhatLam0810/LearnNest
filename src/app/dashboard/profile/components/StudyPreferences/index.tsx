@@ -7,6 +7,7 @@ import { messageApi } from '@hooks';
 import { useAppDispatch, useAppSelector } from '@redux';
 import { authAction, authQuery } from '~mdAuth/redux';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 // Nhãn tiếng Việt cho từng loại thông báo user tự bật/tắt được - KHÔNG gồm
 // STUDY_REMINDER (đã có công tắc riêng "Nhắc nhở học tập" bên dưới, gộp cả
@@ -14,17 +15,62 @@ import styles from './styles';
 // cuối chỉ dành cho admin (NEW_QUESTION/VIOLATION_REPORT là thông báo admin
 // mới nhận được, xem BE NotificationService.notifyAdmins).
 const USER_NOTIF_TYPES: { type: string; label: string }[] = [
-  { type: 'COMMENT_REPLY', label: 'Có người trả lời bình luận của bạn' },
-  { type: 'FEEDBACK_REPLIED', label: 'Phản hồi của bạn được trả lời' },
-  { type: 'NEW_COURSE', label: 'Có khóa học mới' },
-  { type: 'COURSE_COMPLETED', label: 'Hoàn thành khóa học' },
-  { type: 'RETRY_REMINDER', label: 'Nhắc làm lại bài thực hành chưa đạt' },
-  { type: 'ACHIEVEMENT_UNLOCKED', label: 'Mở khoá huy hiệu mới' },
+  {
+    type: 'COMMENT_REPLY',
+    get label() {
+      return tNow('page.coNguoiTraLoiBinh');
+    },
+  },
+  {
+    type: 'FEEDBACK_REPLIED',
+    get label() {
+      return tNow('page.phanHoiCuaBanDuoc');
+    },
+  },
+  {
+    type: 'NEW_COURSE',
+    get label() {
+      return tNow('page.coKhoaHocMoi');
+    },
+  },
+  {
+    type: 'COURSE_COMPLETED',
+    get label() {
+      return tNow('page.hoanThanhKhoaHoc');
+    },
+  },
+  {
+    type: 'RETRY_REMINDER',
+    get label() {
+      return tNow('page.nhacLamLaiBaiThuc');
+    },
+  },
+  {
+    type: 'ACHIEVEMENT_UNLOCKED',
+    get label() {
+      return tNow('page.moKhoaHuyHieuMoi');
+    },
+  },
 ];
 const ADMIN_NOTIF_TYPES: { type: string; label: string }[] = [
-  { type: 'NEW_QUESTION', label: 'Có câu hỏi mới cần trả lời' },
-  { type: 'FEEDBACK_NEW', label: 'Có phản hồi/hỗ trợ mới' },
-  { type: 'VIOLATION_REPORT', label: 'Có báo cáo vi phạm mới' },
+  {
+    type: 'NEW_QUESTION',
+    get label() {
+      return tNow('page.coCauHoiMoiCan');
+    },
+  },
+  {
+    type: 'FEEDBACK_NEW',
+    get label() {
+      return tNow('page.coPhanHoiHoTro');
+    },
+  },
+  {
+    type: 'VIOLATION_REPORT',
+    get label() {
+      return tNow('page.coBaoCaoViPham');
+    },
+  },
 ];
 
 // Card "Học tập và thông báo" - công tắc nhắc nhở học tập (email 19:00 hàng
@@ -77,29 +123,29 @@ const StudyPreferences = () => {
         disabledNotificationTypes: disabledTypes,
       }).unwrap();
       dispatch(authAction.setCurrentUserInfo(res));
-      messageApi.success('Đã lưu cài đặt');
+      messageApi.success(tNow('page.daLuuCaiDat'));
     } catch {
-      messageApi.error('Không lưu được cài đặt, vui lòng thử lại');
+      messageApi.error(tNow('page.khongLuuDuocCaiDat'));
     }
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Học tập và thông báo</Text>
+      <Text style={styles.title}>{tNow('page.hocTapVaThongBao')}</Text>
       <View style={styles.divider} />
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.rowTitle}>Nhắc nhở học tập</Text>
-          <Text style={styles.rowSubtitle}>Email lúc 19:00 mỗi ngày</Text>
+          <Text style={styles.rowTitle}>{tNow('page.nhacNhoHocTap')}</Text>
+          <Text style={styles.rowSubtitle}>{tNow('page.emailLuc1900Moi')}</Text>
         </View>
         <Switch
-          aria-label="Nhắc học hằng ngày qua email"
+          aria-label={tNow('page.nhacHocHangNgayQua')}
           checked={reminderEnabled}
           onChange={setReminderEnabled}
         />
       </View>
       <View style={styles.divider} />
-      <Text style={styles.rowTitle}>Loại thông báo muốn nhận</Text>
+      <Text style={styles.rowTitle}>{tNow('page.loaiThongBaoMuonNhan')}</Text>
       <View style={styles.notifList}>
         {[...USER_NOTIF_TYPES, ...(isAdmin ? ADMIN_NOTIF_TYPES : [])].map(
           ({ type, label }) => (
@@ -118,10 +164,10 @@ const StudyPreferences = () => {
           loading={isSaving}
           disabled={!isDirty}
           onClick={handleSave}>
-          Lưu cài đặt
+          {tNow('page.luuCaiDat')}
         </Button>
         {isDirty && (
-          <Text style={styles.dirtyHint}>Bạn có thay đổi chưa lưu</Text>
+          <Text style={styles.dirtyHint}>{tNow('page.banCoThayDoiChua')}</Text>
         )}
       </View>
       <View style={styles.divider} />
@@ -129,7 +175,7 @@ const StudyPreferences = () => {
         style={styles.logoutLink}
         {...asButton(() => dispatch(authAction.logout()))}
         onClick={() => dispatch(authAction.logout())}>
-        Đăng xuất
+        {tNow('page.dangXuat')}
       </Text>
     </View>
   );

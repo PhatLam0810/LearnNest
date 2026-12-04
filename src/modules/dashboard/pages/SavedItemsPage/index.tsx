@@ -7,12 +7,33 @@ import { useGetBookmarksQuery } from '~mdDashboard/redux';
 import type { BookmarkItemType } from '~mdDashboard/redux/RTKQuery/types';
 import BookmarkButton from '@components/BookmarkButton';
 import './styles.scss';
+import { tNow } from '@/i18n';
 
 const TABS: { key: BookmarkItemType; label: string }[] = [
-  { key: 'sublesson', label: 'Bài học' },
-  { key: 'practiceTask', label: 'Bài thực hành' },
-  { key: 'library', label: 'Tài liệu' },
-  { key: 'lesson', label: 'Khoá học' },
+  {
+    key: 'sublesson',
+    get label() {
+      return tNow('misc.baiHoc');
+    },
+  },
+  {
+    key: 'practiceTask',
+    get label() {
+      return tNow('misc.baiThucHanh');
+    },
+  },
+  {
+    key: 'library',
+    get label() {
+      return tNow('misc.taiLieu');
+    },
+  },
+  {
+    key: 'lesson',
+    get label() {
+      return tNow('misc.khoaHoc');
+    },
+  },
 ];
 
 const SavedItemsPage: React.FC = () => {
@@ -22,8 +43,8 @@ const SavedItemsPage: React.FC = () => {
 
   return (
     <div className="saved-items-page">
-      <h1 className="saved-items-heading">Đã lưu</h1>
-      <p className="saved-items-sub">Những mục bạn đánh dấu để xem lại sau.</p>
+      <h1 className="saved-items-heading">{tNow('misc.daLuu')}</h1>
+      <p className="saved-items-sub">{tNow('misc.nhungMucBanDanhDau')}</p>
 
       <Tabs
         activeKey={active}
@@ -36,7 +57,7 @@ const SavedItemsPage: React.FC = () => {
           <Spin />
         </div>
       ) : !items || items.length === 0 ? (
-        <Empty description="Chưa có mục nào được lưu ở đây." />
+        <Empty description={tNow('misc.chuaCoMucNaoDuoc')} />
       ) : (
         <div className="saved-items-list">
           {items.map(it => (

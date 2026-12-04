@@ -9,6 +9,7 @@ import {
   SendOutlined,
 } from '@components/AppIcon';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 // Chỉ hiện ở các trang học tập (home, khóa học, thư viện, lớp học của tôi,
 // lộ trình) — tắt hẳn ở khu vực quản trị và trang cài đặt tài khoản.
@@ -44,8 +45,12 @@ type ChatMessage =
     };
 
 const COURSE_LABEL: Record<CourseKey, string> = {
-  word: '📘 Tư vấn học Word',
-  excel: '📊 Tư vấn học Excel',
+  get word() {
+    return tNow('comp.tuVanHocWord');
+  },
+  get excel() {
+    return tNow('comp.tuVanHocExcel');
+  },
 };
 
 const AiAdvisorWidget: React.FC = () => {
@@ -109,7 +114,7 @@ const AiAdvisorWidget: React.FC = () => {
         ...prev.filter(m => m.role !== 'assistant-typing'),
         {
           role: 'assistant-text',
-          text: 'Xin lỗi, có lỗi xảy ra khi lấy tư vấn. Bạn thử lại giúp mình nhé.',
+          text: tNow('comp.xinLoiCoLoiXay'),
         },
       ]);
     }
@@ -151,7 +156,7 @@ const AiAdvisorWidget: React.FC = () => {
           text:
             data?.code === 'PREMIUM_REQUIRED'
               ? data.message
-              : 'Xin lỗi, có lỗi xảy ra. Bạn thử hỏi lại giúp mình nhé.',
+              : tNow('comp.xinLoiCoLoiXay2'),
         },
       ]);
     }
@@ -181,14 +186,14 @@ const AiAdvisorWidget: React.FC = () => {
               <RobotOutlined />
             </div>
             <div style={styles.headerTextWrap}>
-              <p style={styles.headerTitle}>AI Tư Vấn Học Tập</p>
+              <p style={styles.headerTitle}>{tNow('comp.aiTuVanHocTap')}</p>
               <p style={styles.headerSubtitle}>
-                Hỏi mình về MOS, TOEIC, AI nhé
+                {tNow('comp.hoiMinhVeMosToeic')}
               </p>
             </div>
             <button
               type="button"
-              aria-label="Đóng"
+              aria-label={tNow('comp.dong')}
               style={styles.headerCloseBtn}
               onClick={() => setOpen(false)}>
               <CloseOutlined />
@@ -202,11 +207,7 @@ const AiAdvisorWidget: React.FC = () => {
                   <RobotOutlined />
                 </div>
                 <div style={styles.bubbleAssistant}>
-                  <div>
-                    Chào bạn! Mình là trợ lý học tập của LearnNest — hỏi mình
-                    bất cứ điều gì về Word, Excel, luyện thi MOS, TOEIC hay AI,
-                    hoặc chọn nhanh bên dưới nhé:
-                  </div>
+                  <div>{tNow('comp.chaoBanMinhLaTro')}</div>
                   <div style={styles.quickReplyRow}>
                     <button
                       type="button"
@@ -297,7 +298,7 @@ const AiAdvisorWidget: React.FC = () => {
                               {step.suggestedDeadline && (
                                 <span style={styles.roadmapDeadline}>
                                   {' '}
-                                  (gợi ý: {step.suggestedDeadline})
+                                  {tNow('comp.goiY')} {step.suggestedDeadline})
                                 </span>
                               )}
                             </div>
@@ -316,13 +317,15 @@ const AiAdvisorWidget: React.FC = () => {
                             </div>
                             <div style={styles.roadmapStepText}>
                               <strong>{mod.title}</strong> — {mod.lessonCount}{' '}
-                              bài học
+                              {tNow('comp.baiHoc')}
                             </div>
                           </div>
                         ))}
                         <div style={styles.courseOverviewTotal}>
-                          Tổng: {m.courseOverview.totalLessons} bài học ·{' '}
-                          {m.courseOverview.totalDurationMinutes} phút
+                          {tNow('comp.tong')} {m.courseOverview.totalLessons}{' '}
+                          {tNow('comp.baiHoc2')}{' '}
+                          {m.courseOverview.totalDurationMinutes}{' '}
+                          {tNow('comp.phut')}
                         </div>
                       </div>
                     )}
@@ -332,7 +335,9 @@ const AiAdvisorWidget: React.FC = () => {
                         type="button"
                         style={styles.ctaButton}
                         onClick={() => goToCourse(m.lessonId as string)}>
-                        {m.hasStarted ? 'Tiếp tục học' : 'Học ngay'}
+                        {m.hasStarted
+                          ? tNow('comp.tiepTucHoc')
+                          : tNow('comp.hocNgay')}
                       </button>
                     )}
                   </div>
@@ -347,7 +352,7 @@ const AiAdvisorWidget: React.FC = () => {
                 ref={inputRef}
                 className="ai-advisor-input"
                 style={styles.input}
-                placeholder="Hỏi về MOS, TOEIC, AI..."
+                placeholder={tNow('comp.hoiVeMosToeicAi')}
                 value={inputValue}
                 disabled={isBusy}
                 maxLength={500}
@@ -378,7 +383,7 @@ const AiAdvisorWidget: React.FC = () => {
 
       <button
         type="button"
-        aria-label={open ? 'Đóng AI Tư Vấn' : 'Mở AI Tư Vấn'}
+        aria-label={open ? tNow('comp.dongAiTuVan') : tNow('comp.moAiTuVan')}
         aria-expanded={open}
         style={styles.fab}
         onClick={() => setOpen(o => !o)}>
@@ -388,7 +393,7 @@ const AiAdvisorWidget: React.FC = () => {
           {open ? <CloseOutlined /> : <RobotOutlined />}
         </span>
         <span className="ai-advisor-fab-text" style={styles.fabText}>
-          AI Tư Vấn
+          {tNow('comp.aiTuVan')}
         </span>
       </button>
     </div>

@@ -10,6 +10,7 @@ import QuizAnswerReview from '@components/QuizAnswerReview';
 import { useResponsive } from '@/styles/responsive';
 import { dashboardQuery } from '~mdDashboard/redux';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 // Khung xương khớp bố cục thật: huy hiệu điểm + tiêu đề, rồi vài câu hỏi.
 const QuizResultSkeleton: React.FC = () => (
@@ -74,21 +75,21 @@ const QuizResultPage: React.FC = () => {
         <View style={styles.errorPanel}>
           <Text role="heading" aria-level={1} style={styles.errorText}>
             {isForbidden
-              ? 'Bạn không có quyền xem kết quả này'
+              ? tNow('misc.banKhongCoQuyenXem')
               : isNotFound
-                ? 'Không tìm thấy kết quả'
-                : 'Không tải được kết quả bài tập.'}
+                ? tNow('misc.khongTimThayKetQua')
+                : tNow('misc.khongTaiDuocKetQua')}
           </Text>
           {canRetry && (
             <AppButton style={{ width: 'auto', height: 40 }} onClick={refetch}>
-              Thử lại
+              {tNow('misc.thuLai')}
             </AppButton>
           )}
           <AppButton
             type={canRetry ? undefined : 'primary'}
             style={{ width: 'auto', height: 40 }}
             onClick={() => goToLesson(false)}>
-            {lessonId ? 'Về bài học' : 'Xem lịch sử kiểm tra'}
+            {lessonId ? tNow('misc.veBaiHoc') : tNow('misc.xemLichSuKiemTra')}
           </AppButton>
         </View>
       </View>
@@ -126,30 +127,40 @@ const QuizResultPage: React.FC = () => {
                 isPass ? styles.scorePass : styles.scoreFail,
               ]}>
               <StateIcon aria-hidden />
-              {isPass ? ' Bạn đã đạt bài tập này' : ' Bạn chưa đạt bài tập này'}
+              {isPass
+                ? tNow('misc.banDaDatBaiTap')
+                : tNow('misc.banChuaDatBaiTap')}
             </Text>
             <Text style={styles.quizTitle}>{data.quizTitle}</Text>
             <Text style={styles.meta}>
-              {`${data.correctCount}/${data.totalQuestions} câu đúng · Nộp lúc ${dayjs(
-                data.createdAt,
-              ).format('HH:mm DD/MM/YYYY')}`}
+              {tNow('misc.cauDungNopLuc', {
+                p0: data.correctCount,
+                p1: data.totalQuestions,
+                p2: dayjs(data.createdAt).format('HH:mm DD/MM/YYYY'),
+              })}
             </Text>
           </View>
         </View>
 
         {!!data.feedback && (
           <View style={styles.quoteBlock}>
-            <Text style={styles.quoteLabel}>Nhận xét từ AI</Text>
+            <Text style={styles.quoteLabel}>{tNow('misc.nhanXetTuAi')}</Text>
             <Text style={styles.quoteText}>{data.feedback}</Text>
           </View>
         )}
 
         {data.hasAnswers ? (
-          <QuizAnswerReview questions={data.questions} chooserLabel="Bạn" />
+          <QuizAnswerReview
+            questions={data.questions}
+            chooserLabel={tNow('misc.ban')}
+          />
         ) : (
           <View style={styles.notice}>
             <Text style={styles.noticeText}>
-              {`Bài nộp này ghi nhận ${data.correctCount}/${data.totalQuestions} câu đúng, nhưng được nộp trước khi hệ thống lưu đáp án từng câu nên không thể hiển thị chi tiết.`}
+              {tNow('misc.baiNopNayGhiNhan', {
+                p0: data.correctCount,
+                p1: data.totalQuestions,
+              })}
             </Text>
           </View>
         )}
@@ -160,10 +171,10 @@ const QuizResultPage: React.FC = () => {
             style={{ width: isMobile ? '100%' : 'auto' }}
             onClick={() => goToLesson(isPass)}>
             {!lessonId
-              ? 'Xem lịch sử kiểm tra'
+              ? tNow('misc.xemLichSuKiemTra')
               : isPass
-                ? 'Tiếp tục bài học'
-                : 'Làm lại bài tập'}
+                ? tNow('misc.tiepTucBaiHoc')
+                : tNow('misc.lamLaiBaiTap')}
           </AppButton>
         </View>
       </View>

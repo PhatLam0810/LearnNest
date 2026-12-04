@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import dynamic from 'next/dynamic';
 import { useGetMyMockExamAttemptsQuery } from '~mdDashboard/redux';
 import './styles.scss';
+import { tNow } from '@/i18n';
 
 // recharts chỉ hiện khi có >= 2 lần thi (điều kiện bên dưới) - tách khỏi
 // bundle chính, không bắt user chưa đủ dữ liệu tải thư viện chart vô ích.
@@ -52,15 +53,13 @@ const MockExamHistoryPage: React.FC = () => {
         type="button"
         className="meh-back"
         onClick={() => router.push('/dashboard/practice')}>
-        ← Quay lại Luyện Tập
+        {tNow('misc.quayLaiLuyenTap')}
       </button>
-      <h1 className="meh-heading">Lịch sử thi thử</h1>
-      <p className="meh-sub">
-        Toàn bộ các lần bạn đã nộp/hết giờ, kèm biểu đồ xu hướng điểm.
-      </p>
+      <h1 className="meh-heading">{tNow('misc.lichSuThiThu')}</h1>
+      <p className="meh-sub">{tNow('misc.toanBoCacLanBan')}</p>
 
       {(data || []).length === 0 ? (
-        <Empty description="Bạn chưa hoàn thành phiên thi thử nào." />
+        <Empty description={tNow('misc.banChuaHoanThanhPhien')} />
       ) : (
         <>
           <div className="meh-toolbar">
@@ -69,7 +68,7 @@ const MockExamHistoryPage: React.FC = () => {
               onChange={setExamFilter}
               style={{ minWidth: 260 }}
               options={[
-                { value: ALL, label: 'Tất cả đề' },
+                { value: ALL, label: tNow('misc.tatCaDe') },
                 ...exams.map(e => ({ value: e.examId, label: e.title })),
               ]}
             />
@@ -95,10 +94,10 @@ const MockExamHistoryPage: React.FC = () => {
                   {dayjs(a.submittedAt).format('DD/MM/YYYY HH:mm')}
                 </span>
                 <span className="meh-row-title">{a.title}</span>
-                {a.status === 'expired' && <Tag>Hết giờ</Tag>}
+                {a.status === 'expired' && <Tag>{tNow('misc.hetGio')}</Tag>}
                 <span className="meh-row-score">{a.overallScore}/10</span>
                 <Tag color={a.overallIsPass ? 'success' : 'error'}>
-                  {a.overallIsPass ? 'Đạt' : 'Chưa đạt'}
+                  {a.overallIsPass ? tNow('misc.dat') : tNow('misc.chuaDat')}
                 </Tag>
               </div>
             ))}

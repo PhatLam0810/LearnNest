@@ -23,6 +23,7 @@ import { SearchProvider } from '@components/SearchContext';
 import { asButton } from '@/utils/asButton';
 import AdminNav from './admin/AdminNav';
 
+import { useT } from '@/i18n/LangProvider';
 // Trang chỉ dành cho học viên: admin mở (kể cả gõ thẳng URL) sẽ bị đưa về khu
 // Quản trị. So khớp CHÍNH XÁC nên trang con (xem thử bài học, bài thực hành)
 // admin vẫn mở được từ các link trong khu Quản trị.
@@ -53,6 +54,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const { useBreakpoint } = Grid;
+  const t = useT();
   const screens = useBreakpoint();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -98,7 +100,7 @@ export default function DashboardLayout({
       children: [
         {
           key: '/dashboard/home',
-          label: 'Trang Chủ',
+          label: t('shell.home'),
           icon: (
             <HomeOutlined
               size={20}
@@ -111,7 +113,7 @@ export default function DashboardLayout({
         },
         {
           key: '/dashboard/lesson',
-          label: 'Khóa Học',
+          label: t('shell.courses'),
           icon: (
             <BookOpenOutlined
               size={20}
@@ -124,7 +126,7 @@ export default function DashboardLayout({
         },
         {
           key: '/dashboard/library',
-          label: 'Thư Viện',
+          label: t('shell.library'),
           icon: (
             <LibraryOutlined
               size={20}
@@ -137,7 +139,7 @@ export default function DashboardLayout({
         },
         {
           key: '/dashboard/practice',
-          label: 'Luyện Tập',
+          label: t('shell.practice'),
           icon: (
             <FileTextOutlined
               size={20}
@@ -150,7 +152,7 @@ export default function DashboardLayout({
         },
         {
           key: '/dashboard/my-courses',
-          label: 'Tổng Quan',
+          label: t('shell.overview'),
           icon: (
             <IdcardOutlined
               size={20}
@@ -163,7 +165,7 @@ export default function DashboardLayout({
         },
         {
           key: '/dashboard/my-roadmap',
-          label: 'Lộ Trình AI',
+          label: t('shell.aiRoadmap'),
           icon: (
             <RocketOutlined
               size={20}
@@ -202,7 +204,7 @@ export default function DashboardLayout({
           ]}
           {...asButton(
             () => setCollapsed(!collapsed),
-            collapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng',
+            collapsed ? t('shell.expandNav') : t('shell.collapseNav'),
           )}
           onClick={() => setCollapsed(!collapsed)}>
           {collapsed ? (
@@ -220,7 +222,9 @@ export default function DashboardLayout({
                 color="#000000"
                 hoverColor="var(--color-vhu-primary)"
               />
-              <Text style={styles.collapseToggleText}>Thu gọn</Text>
+              <Text style={styles.collapseToggleText}>
+                {t('shell.collapse')}
+              </Text>
             </>
           )}
         </View>

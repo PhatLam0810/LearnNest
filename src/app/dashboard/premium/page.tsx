@@ -31,6 +31,7 @@ import { PREMIUM_BENEFITS } from '@/modules/premium/benefits';
 import { perMonth } from '@/modules/premium/premiumInfo';
 import { usePremium } from '@/modules/premium/usePremium';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 const ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   ai: RobotOutlined,
@@ -48,16 +49,28 @@ const ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
 
 const FAQ = [
   {
-    q: 'Thanh toán có an toàn không?',
-    a: 'Bạn chuyển khoản bằng mã QR tới tài khoản ngân hàng của LearnNest. Hệ thống chỉ cần mã đơn trong nội dung chuyển khoản, không lưu thẻ hay mật khẩu ngân hàng của bạn.',
+    get q() {
+      return tNow('page.thanhToanCoAnToan');
+    },
+    get a() {
+      return tNow('page.banChuyenKhoanBangMa');
+    },
   },
   {
-    q: 'Đang dùng Premium có mua thêm được không?',
-    a: 'Không cần. Khi gói còn hạn xa, hệ thống không cho mua thêm để bạn không trả tiền hai lần cho cùng một khoảng thời gian. Còn 7 ngày cuối bạn có thể gia hạn, ngày mới được cộng nối tiếp vào hạn hiện tại.',
+    get q() {
+      return tNow('page.dangDungPremiumCoMua');
+    },
+    get a() {
+      return tNow('page.khongCanKhiGoiCon');
+    },
   },
   {
-    q: 'Hết hạn thì dữ liệu học có mất không?',
-    a: 'Không. Lịch sử học, điểm và bài đã nộp vẫn được giữ. Chỉ các quyền lợi Premium bị khóa lại cho tới khi bạn mua lại.',
+    get q() {
+      return tNow('page.hetHanThiDuLieu');
+    },
+    get a() {
+      return tNow('page.khongLichSuHocDiem');
+    },
   },
 ];
 
@@ -99,16 +112,16 @@ const PremiumContent: React.FC = () => {
 
   const submitCode = async () => {
     if (!code.trim()) {
-      setCodeError('Vui lòng nhập mã kích hoạt');
+      setCodeError(tNow('page.vuiLongNhapMaKich'));
       return;
     }
     try {
       await redeem({ code: code.trim() }).unwrap();
       setCode('');
       setCodeError('');
-      messageApi.success('Kích hoạt Premium thành công');
+      messageApi.success(tNow('page.kichHoatPremiumThanhCong'));
     } catch (e) {
-      setCodeError(errMessage(e, 'Không kích hoạt được mã, thử lại sau'));
+      setCodeError(errMessage(e, tNow('page.khongKichHoatDuocMa')));
     }
   };
 
@@ -120,10 +133,10 @@ const PremiumContent: React.FC = () => {
       : 0;
   // Còn hạn xa thì khóa mua (BE cũng chặn); còn <= 7 ngày thì cho gia hạn.
   const buyLabel = info.expired
-    ? 'Mua lại'
+    ? tNow('page.muaLai')
     : info.active
-      ? 'Gia hạn'
-      : 'Mua gói';
+      ? tNow('page.giaHan')
+      : tNow('page.muaGoi');
   const locked = info.active && !info.expiringSoon;
 
   return (
@@ -134,15 +147,12 @@ const PremiumContent: React.FC = () => {
           role="heading"
           aria-level={1}
           style={[styles.heroTitle, isMobile && styles.heroTitleMobile]}>
-          Học MOS không giới hạn
+          {tNow('page.hocMosKhongGioiHan')}
         </Text>
-        <Text style={styles.heroText}>
-          Hỏi AI thoải mái, thi thử đủ mọi đề và luyện tập toàn bộ bài Word,
-          Excel. Một gói, mở khóa tất cả.
-        </Text>
+        <Text style={styles.heroText}>{tNow('page.hoiAiThoaiMaiThi')}</Text>
         <View style={styles.heroActions}>
           <AppButton style={{ width: 'auto' }} onClick={scrollToPlans}>
-            Xem các gói
+            {tNow('page.xemCacGoi')}
           </AppButton>
         </View>
       </View>
@@ -164,26 +174,26 @@ const PremiumContent: React.FC = () => {
         <View style={styles.successBox}>
           <Text style={styles.successIcon}>✓</Text>
           <Text role="heading" aria-level={2} style={styles.sectionTitle}>
-            Kích hoạt Premium thành công
+            {tNow('page.kichHoatPremiumThanhCong')}
           </Text>
           <Text style={styles.faqA}>
-            Gói Premium của bạn có hiệu lực đến ngày{' '}
+            {tNow('page.goiPremiumCuaBanCo')}{' '}
             {paidOrder?.premiumUntil
               ? dayjs(paidOrder.premiumUntil).format('DD/MM/YYYY')
               : ''}
-            . Mã đơn: {paidOrder?.txnRef}
+            {tNow('page.maDon')} {paidOrder?.txnRef}
           </Text>
           <View style={styles.heroActions}>
             <AppButton
               type="primary"
               style={{ width: 'auto' }}
               onClick={() => router.push('/dashboard/home')}>
-              Bắt đầu học
+              {tNow('page.batDauHoc')}
             </AppButton>
             <AppButton
               style={{ width: 'auto' }}
               onClick={() => router.push('/dashboard/profile')}>
-              Xem lịch sử đơn
+              {tNow('page.xemLichSuDon')}
             </AppButton>
           </View>
         </View>
@@ -191,7 +201,7 @@ const PremiumContent: React.FC = () => {
 
       <View style={styles.section}>
         <Text role="heading" aria-level={2} style={styles.sectionTitle}>
-          Quyền lợi thành viên Premium
+          {tNow('page.quyenLoiThanhVienPremium')}
         </Text>
         <View style={styles.grid}>
           {PREMIUM_BENEFITS.map(b => {
@@ -211,12 +221,11 @@ const PremiumContent: React.FC = () => {
 
       <View nativeID="premium-plans" style={styles.section}>
         <Text role="heading" aria-level={2} style={styles.sectionTitle}>
-          Chọn gói phù hợp
+          {tNow('page.chonGoiPhuHop')}
         </Text>
         <View style={styles.noAutoRenew}>
           <Text style={styles.bannerText}>
-            Thanh toán một lần bằng chuyển khoản QR. LearnNest không lưu thẻ của
-            bạn và không tự động gia hạn, hết hạn là dừng.
+            {tNow('page.thanhToanMotLanBang')}
           </Text>
         </View>
         <View style={styles.plans}>
@@ -229,13 +238,15 @@ const PremiumContent: React.FC = () => {
                 <View style={styles.planHead}>
                   <Text style={styles.planName}>{plan.label}</Text>
                   {featured && saving > 0 && (
-                    <Text style={styles.tag}>Tiết kiệm {saving}%</Text>
+                    <Text style={styles.tag}>
+                      {tNow('page.tietKiem')} {saving}%
+                    </Text>
                   )}
                 </View>
                 <Text style={styles.planTagline}>
                   {featured
-                    ? 'Dùng trọn năm học với giá tốt nhất.'
-                    : 'Linh hoạt cho một đợt ôn thi ngắn.'}
+                    ? tNow('page.dungTronNamHocVoi')
+                    : tNow('page.linhHoatChoMotDot')}
                 </Text>
                 <View>
                   <View style={styles.priceRow}>
@@ -252,27 +263,29 @@ const PremiumContent: React.FC = () => {
                       {formatVnd(plan.amount)}
                     </Text>
                     <Text style={styles.priceUnit}>
-                      /{featured ? 'năm' : 'tháng'}
+                      /{featured ? tNow('page.nam') : tNow('page.thang')}
                     </Text>
                   </View>
                   <Text style={styles.muted}>
-                    {formatVnd(perMonth(plan.amount, plan.days))}/tháng · dùng{' '}
-                    {plan.days} ngày
+                    {formatVnd(perMonth(plan.amount, plan.days))}
+                    {tNow('page.thangDung')} {plan.days} {tNow('page.ngay')}
                   </Text>
                 </View>
                 <AppButton
                   type="primary"
                   disabled={locked}
                   onClick={() => setCheckoutPlan(plan)}>
-                  {locked ? 'Đang sử dụng' : buyLabel}
+                  {locked ? tNow('page.dangSuDung') : buyLabel}
                 </AppButton>
                 <View style={styles.planDivider} />
-                <Text style={styles.planListTitle}>Mọi quyền lợi gồm:</Text>
+                <Text style={styles.planListTitle}>
+                  {tNow('page.moiQuyenLoiGom')}
+                </Text>
                 <View style={styles.planList}>
                   {PREMIUM_BENEFITS.map(b => (
                     <Text key={b.key} style={styles.planItem}>
                       ✓ {b.title}
-                      {b.premium !== 'Có'
+                      {b.premium !== tNow('comp.co')
                         ? ` (${b.premium.toLowerCase()})`
                         : ''}
                     </Text>
@@ -286,12 +299,16 @@ const PremiumContent: React.FC = () => {
 
       <View style={styles.section}>
         <Text role="heading" aria-level={2} style={styles.sectionTitle}>
-          So sánh gói
+          {tNow('page.soSanhGoi')}
         </Text>
         <View>
           <View style={styles.row}>
-            <Text style={[styles.rowFeature, styles.rowHead]}>Tính năng</Text>
-            <Text style={[styles.rowCell, styles.rowHead]}>Miễn phí</Text>
+            <Text style={[styles.rowFeature, styles.rowHead]}>
+              {tNow('page.tinhNang')}
+            </Text>
+            <Text style={[styles.rowCell, styles.rowHead]}>
+              {tNow('page.mienPhi')}
+            </Text>
             <Text style={[styles.rowCell, styles.rowHead]}>Premium</Text>
           </View>
           {PREMIUM_BENEFITS.map(b => (
@@ -306,12 +323,12 @@ const PremiumContent: React.FC = () => {
 
       <View style={styles.section}>
         <Text role="heading" aria-level={2} style={styles.sectionTitle}>
-          Có mã kích hoạt?
+          {tNow('page.coMaKichHoat')}
         </Text>
         <View style={styles.redeem}>
           <View style={styles.redeemInput}>
             <Text nativeID="premium-code-label" style={styles.label}>
-              Mã kích hoạt
+              {tNow('page.maKichHoat')}
             </Text>
             <Input
               aria-labelledby="premium-code-label"
@@ -331,14 +348,14 @@ const PremiumContent: React.FC = () => {
             disabled={locked}
             onClick={submitCode}
             style={{ marginTop: 28, width: 'auto' }}>
-            Kích hoạt
+            {tNow('page.kichHoat')}
           </AppButton>
         </View>
       </View>
 
       <View style={styles.section}>
         <Text role="heading" aria-level={2} style={styles.sectionTitle}>
-          Câu hỏi thường gặp
+          {tNow('page.cauHoiThuongGap')}
         </Text>
         {FAQ.map(f => (
           <View key={f.q} style={styles.faq}>

@@ -4,6 +4,7 @@
 // - PracticeTaskContent: khung xem vùng ô của bài nộp học viên.
 // - PracticeTaskEditorDrawer: danh sách sheet thật để chọn khi tạo tiêu chí.
 import * as XLSX from 'xlsx';
+import { tNow } from '@/i18n';
 
 export interface GridCellData {
   address: string;
@@ -25,17 +26,17 @@ export interface CellWindowResult {
 
 export const readWorkbook = async (blob: Blob): Promise<XLSX.WorkBook> => {
   if (!blob || blob.size < 50) {
-    throw new Error('File không hợp lệ hoặc rỗng');
+    throw new Error(tNow('misc.fileKhongHopLeHoac'));
   }
   try {
     const buf = await blob.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array', cellFormula: true });
     if (!wb || !wb.SheetNames || wb.SheetNames.length === 0) {
-      throw new Error('File không chứa trang tính (sheet) nào hợp lệ');
+      throw new Error(tNow('misc.fileKhongChuaTrangTinh'));
     }
     return wb;
   } catch (err: any) {
-    throw new Error(err?.message || 'Không thể đọc cấu trúc file Excel');
+    throw new Error(err?.message || tNow('misc.khongTheDocCauTruc'));
   }
 };
 

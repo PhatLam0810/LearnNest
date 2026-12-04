@@ -5,11 +5,12 @@ import { View } from 'react-native-web';
 import { useResponsive } from '@/styles/responsive';
 import styles from './styles';
 
+import { tNow } from '@/i18n';
 export const HomeSkeleton: React.FC = () => {
   const { isMobile } = useResponsive();
 
   return (
-    <View style={styles.container} aria-label="Đang tải dữ liệu trang chủ...">
+    <View style={styles.container} aria-label={tNow('home.loadingHome')}>
       {/* Hero Welcome Skeleton */}
       <View style={[styles.shimmerBase, styles.heroSkeleton]} />
 

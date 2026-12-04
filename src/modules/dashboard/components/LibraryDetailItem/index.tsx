@@ -27,6 +27,7 @@ import { dashboardQuery, useGetLessonProgressQuery } from '~mdDashboard/redux';
 import ResumeLessonModal from '@components/ResumeLessonModal';
 import ExamSidebar, { ExamItemState } from '../ExamSidebar';
 import { useResponsive } from '@/styles/responsive';
+import { tNow } from '@/i18n';
 
 // How far ahead of the furthest-watched point a forward seek may freely
 // jump (no warning). Seeking past this triggers the warning + rewind and
@@ -115,7 +116,9 @@ const QuestionModal: React.FC<QuestionModalProps> = ({
       <div style={styles.modalWrapper}>
         {/* HEADER */}
         <div style={styles.modalHeader}>
-          <div style={styles.modalTitle}>Câu hỏi {question?.question}</div>
+          <div style={styles.modalTitle}>
+            {tNow('study.cauHoi')} {question?.question}
+          </div>
         </div>
 
         {/* BODY */}
@@ -145,7 +148,7 @@ const QuestionModal: React.FC<QuestionModalProps> = ({
             disabled={!selectedAnswer}
             onClick={() => selectedAnswer && onSubmit(selectedAnswer)}
             style={styles.submitButton}>
-            Xác nhận
+            {tNow('study.xacNhan')}
           </Button>
         </div>
       </div>
@@ -649,7 +652,7 @@ const LibraryDetailItem = forwardRef<
         }).unwrap();
         isCorrect = res.correct;
       } catch (err) {
-        messageApi.error('Không thể kiểm tra đáp án, vui lòng thử lại.');
+        messageApi.error(tNow('study.khongTheKiemTraDap'));
         return;
       }
       const player = playerRef.current;
@@ -696,9 +699,8 @@ const LibraryDetailItem = forwardRef<
     const warning = () => {
       warningModalOpenRef.current = true;
       modal.warning({
-        title: 'Cảnh báo',
-        content:
-          'Bạn đang học nhanh hơn bình thường, vui lòng tránh bỏ qua quá nhiều khi học!',
+        title: tNow('study.canhBao'),
+        content: tNow('study.banDangHocNhanhHon'),
         centered: true,
         onOk: () => {
           warningModalOpenRef.current = false;
@@ -722,7 +724,7 @@ const LibraryDetailItem = forwardRef<
         if (firstUnansweredIndex >= 0) {
           setCurrentQuestionIndex(firstUnansweredIndex);
         }
-        messageApi.error('Vui lòng trả lời hết tất cả các câu hỏi.');
+        messageApi.error(tNow('study.vuiLongTraLoiHet'));
         return;
       }
 
@@ -895,7 +897,7 @@ const LibraryDetailItem = forwardRef<
             return (
               <View style={styles.comingSoonContainer}>
                 <Text style={styles.comingSoonText}>
-                  Khóa học này sẽ sớm ra mắt, mời bạn đón chờ nhé!
+                  {tNow('study.khoaHocNaySeSom')}
                 </Text>
               </View>
             );
@@ -1005,7 +1007,7 @@ const LibraryDetailItem = forwardRef<
             return (
               <View style={styles.emptyQuizWrap}>
                 <Text style={styles.emptyQuizText}>
-                  Bài tập này chưa có câu hỏi.
+                  {tNow('study.baiTapNayChuaCo')}
                 </Text>
               </View>
             );
@@ -1044,16 +1046,18 @@ const LibraryDetailItem = forwardRef<
                 <View style={styles.quizInfoCard}>
                   <Text style={styles.quizInfoTitle}>{data?.title}</Text>
                   <Text style={styles.quizInfoSubtitle}>
-                    {totalQuestions} câu · cần đúng tối thiểu 80% số câu để đạt
+                    {totalQuestions} {tNow('study.cauCanDungToiThieu')}
                   </Text>
                 </View>
 
                 <View style={styles.quizProgressRow}>
                   <Text style={styles.quizProgressLabel}>
-                    Câu {currentQuestionIndex + 1}/{totalQuestions}
+                    {tNow('study.cau')} {currentQuestionIndex + 1}/
+                    {totalQuestions}
                   </Text>
                   <Text style={styles.quizProgressLabel}>
-                    Đã trả lời {answeredCount} câu
+                    {tNow('study.daTraLoi')} {answeredCount}{' '}
+                    {tNow('study.cau2')}
                   </Text>
                 </View>
                 <View style={styles.quizProgressTrack}>
@@ -1184,7 +1188,7 @@ const LibraryDetailItem = forwardRef<
                       setCurrentQuestionIndex(i => Math.max(0, i - 1))
                     }
                     style={styles.quizNavButton}>
-                    ← Câu trước
+                    {tNow('study.cauTruoc')}
                   </Button>
                   <Button
                     onClick={() =>
@@ -1198,7 +1202,9 @@ const LibraryDetailItem = forwardRef<
                       ...styles.quizNavButton,
                       ...(isFlagged ? styles.quizFlagButtonActive : {}),
                     }}>
-                    {isFlagged ? '★ Đã đánh dấu' : '☆ Đánh dấu xem lại'}
+                    {isFlagged
+                      ? tNow('study.daDanhDau')
+                      : tNow('study.danhDauXemLai')}
                   </Button>
                   {isLastQuestion ? (
                     <Button
@@ -1208,7 +1214,7 @@ const LibraryDetailItem = forwardRef<
                         ...styles.submitQuizButton,
                         ...(isMobile ? styles.submitQuizButtonMobile : {}),
                       }}>
-                      Nộp bài
+                      {tNow('study.nopBai')}
                     </Button>
                   ) : (
                     <Button
@@ -1222,7 +1228,7 @@ const LibraryDetailItem = forwardRef<
                         ...styles.submitQuizButton,
                         ...(isMobile ? styles.submitQuizButtonMobile : {}),
                       }}>
-                      Câu tiếp theo →
+                      {tNow('study.cauTiepTheo')}
                     </Button>
                   )}
                 </View>
@@ -1233,7 +1239,7 @@ const LibraryDetailItem = forwardRef<
                   ...(isMobile ? styles.quizSideMobile : null),
                 }}>
                 <ExamSidebar
-                  timerLabel="Thời gian đã làm"
+                  timerLabel={tNow('study.thoiGianDaLam')}
                   timerText={`${String(Math.floor(quizElapsed / 60)).padStart(2, '0')}:${String(quizElapsed % 60).padStart(2, '0')}`}
                   answeredCount={answeredCount}
                   items={shuffledQuestions.map((q, idx): ExamItemState =>

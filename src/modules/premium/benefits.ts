@@ -1,3 +1,4 @@
+import { tNow } from '@/i18n';
 export type PremiumBenefit = {
   key: string;
   title: string;
@@ -11,79 +12,167 @@ export type PremiumBenefit = {
 export const PREMIUM_BENEFITS: PremiumBenefit[] = [
   {
     key: 'ai',
-    title: 'AI không giới hạn',
-    desc: 'Hỏi Chatbox AI và AI Tư Vấn thoải mái, không bị giới hạn lượt mỗi ngày.',
-    free: '5 lượt/ngày',
-    premium: 'Không giới hạn',
+    get title() {
+      return tNow('comp.aiKhongGioiHan');
+    },
+    get desc() {
+      return tNow('comp.hoiChatboxAiVaAi');
+    },
+    get free() {
+      return tNow('comp.n5LuotNgay');
+    },
+    get premium() {
+      return tNow('comp.khongGioiHan');
+    },
   },
   {
     key: 'mock',
-    title: 'Thi thử MOS đầy đủ',
-    desc: 'Làm mọi đề thi thử có tính giờ, mô phỏng đề MOS thật.',
-    free: '1 đề',
-    premium: 'Tất cả đề',
+    get title() {
+      return tNow('comp.thiThuMosDayDu');
+    },
+    get desc() {
+      return tNow('comp.lamMoiDeThiThu');
+    },
+    get free() {
+      return tNow('comp.n1De');
+    },
+    get premium() {
+      return tNow('comp.tatCaDe');
+    },
   },
   {
     key: 'practice',
-    title: 'Luyện tập Word/Excel đầy đủ',
-    desc: 'Mở toàn bộ bài luyện tập của mọi khóa.',
-    free: '5 bài đầu mỗi khóa',
-    premium: 'Đầy đủ',
+    get title() {
+      return tNow('comp.luyenTapWordExcelDay');
+    },
+    get desc() {
+      return tNow('comp.moToanBoBaiLuyen');
+    },
+    get free() {
+      return tNow('comp.n5BaiDauMoiKhoa');
+    },
+    get premium() {
+      return tNow('comp.dayDu');
+    },
   },
   {
     key: 'grade',
-    title: 'Chấm bài không giới hạn',
-    desc: 'Nộp bài và được chấm tự động bao nhiêu lần tùy ý, không bị chặn theo ngày.',
-    free: '10 lượt/ngày',
-    premium: 'Không giới hạn',
+    get title() {
+      return tNow('comp.chamBaiKhongGioiHan');
+    },
+    get desc() {
+      return tNow('comp.nopBaiVaDuocCham');
+    },
+    get free() {
+      return tNow('comp.n10LuotNgay');
+    },
+    get premium() {
+      return tNow('comp.khongGioiHan');
+    },
   },
   {
     key: 'course',
-    title: 'Khóa học Premium',
-    desc: 'Vào học các khóa dành riêng cho thành viên Premium.',
-    free: 'Không',
-    premium: 'Có',
+    get title() {
+      return tNow('comp.khoaHocPremium');
+    },
+    get desc() {
+      return tNow('comp.vaoHocCacKhoaDanh');
+    },
+    get free() {
+      return tNow('comp.khong');
+    },
+    get premium() {
+      return tNow('comp.co');
+    },
   },
   {
     key: 'notes',
-    title: 'Ghi chú và dấu trang không giới hạn',
-    desc: 'Lưu thoải mái ghi chú theo video và các mục yêu thích.',
-    free: '20 ghi chú, 20 mục lưu',
-    premium: 'Không giới hạn',
+    get title() {
+      return tNow('comp.ghiChuVaDauTrang');
+    },
+    get desc() {
+      return tNow('comp.luuThoaiMaiGhiChu');
+    },
+    get free() {
+      return tNow('comp.n20GhiChu20Muc');
+    },
+    get premium() {
+      return tNow('comp.khongGioiHan');
+    },
   },
   {
     key: 'weak',
-    title: 'Phân tích kỹ năng yếu đầy đủ',
-    desc: 'Xem tỉ lệ làm đúng của mọi nhóm kỹ năng để biết nên luyện lại phần nào.',
-    free: '3 kỹ năng yếu nhất',
-    premium: 'Đầy đủ',
+    get title() {
+      return tNow('comp.phanTichKyNangYeu');
+    },
+    get desc() {
+      return tNow('comp.xemTiLeLamDung');
+    },
+    get free() {
+      return tNow('comp.n3KyNangYeuNhat');
+    },
+    get premium() {
+      return tNow('comp.dayDu');
+    },
   },
   {
     key: 'roadmap',
-    title: 'Lộ trình AI làm mới theo ý',
-    desc: 'Bấm làm mới lộ trình học bất cứ lúc nào khi tiến độ thay đổi.',
-    free: '1 lần/tuần',
-    premium: 'Bất cứ lúc nào',
+    get title() {
+      return tNow('comp.loTrinhAiLamMoi');
+    },
+    get desc() {
+      return tNow('comp.bamLamMoiLoTrinh');
+    },
+    get free() {
+      return tNow('comp.n1LanTuan');
+    },
+    get premium() {
+      return tNow('comp.batCuLucNao');
+    },
   },
   {
     key: 'export',
-    title: 'Xuất báo cáo tiến độ Excel',
-    desc: 'Tải toàn bộ lịch sử điểm trắc nghiệm, thực hành và thi thử về file Excel.',
-    free: 'Không',
-    premium: 'Có',
+    get title() {
+      return tNow('comp.xuatBaoCaoTienDo');
+    },
+    get desc() {
+      return tNow('comp.taiToanBoLichSu');
+    },
+    get free() {
+      return tNow('comp.khong');
+    },
+    get premium() {
+      return tNow('comp.co');
+    },
   },
   {
     key: 'badge',
-    title: 'Huy hiệu Premium',
-    desc: 'Huy hiệu hiển thị cạnh ảnh đại diện trên thanh đầu trang.',
-    free: 'Không',
-    premium: 'Có',
+    get title() {
+      return tNow('comp.huyHieuPremium');
+    },
+    get desc() {
+      return tNow('comp.huyHieuHienThiCanh');
+    },
+    get free() {
+      return tNow('comp.khong');
+    },
+    get premium() {
+      return tNow('comp.co');
+    },
   },
   {
     key: 'support',
-    title: 'Ưu tiên hỗ trợ',
-    desc: 'Câu hỏi của bạn được đánh dấu và xếp lên đầu hộp thư hỏi đáp của giảng viên.',
-    free: 'Thường',
-    premium: 'Ưu tiên',
+    get title() {
+      return tNow('comp.uuTienHoTro');
+    },
+    get desc() {
+      return tNow('comp.cauHoiCuaBanDuoc');
+    },
+    get free() {
+      return tNow('comp.thuong');
+    },
+    get premium() {
+      return tNow('comp.uuTien');
+    },
   },
 ];

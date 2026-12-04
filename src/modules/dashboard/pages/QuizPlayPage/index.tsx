@@ -26,6 +26,7 @@ import type {
 } from '~mdDashboard/redux/RTKQuery/types';
 import DragDropQuestion from './DragDropQuestion';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 type Responses = Record<number, QuestionResponse>;
 
@@ -38,13 +39,27 @@ const isAnswered = (q: PlayQuestion, r?: QuestionResponse) =>
     : (r?.selected?.length ?? 0) > 0;
 
 const PART_LABEL: Record<number, string> = {
-  1: 'Part 1 – Mô tả tranh',
-  2: 'Part 2 – Hỏi và đáp',
-  3: 'Part 3 – Hội thoại',
-  4: 'Part 4 – Bài nói ngắn',
-  5: 'Part 5 – Hoàn thành câu',
-  6: 'Part 6 – Hoàn thành đoạn văn',
-  7: 'Part 7 – Đọc hiểu',
+  get 1() {
+    return tNow('learn.part1MoTaTranh');
+  },
+  get 2() {
+    return tNow('learn.part2HoiVaDap');
+  },
+  get 3() {
+    return tNow('learn.part3HoiThoai');
+  },
+  get 4() {
+    return tNow('learn.part4BaiNoiNgan');
+  },
+  get 5() {
+    return tNow('learn.part5HoanThanhCau');
+  },
+  get 6() {
+    return tNow('learn.part6HoanThanhDoan');
+  },
+  get 7() {
+    return tNow('learn.part7DocHieu');
+  },
 };
 const LISTENING = [1, 2, 3, 4];
 
@@ -215,13 +230,13 @@ const QuizPlayPage: React.FC = () => {
         parts: partial,
       }).unwrap();
       setResult(res);
-      if (auto) messageApi.info('Hết giờ, bài đã được nộp tự động');
+      if (auto) messageApi.info(tNow('learn.hetGioBaiDaDuoc'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e: unknown) {
       submitted.current = false;
       messageApi.error(
         (e as { data?: { message?: string } })?.data?.message ||
-          'Nộp bài thất bại, thử lại nhé',
+          tNow('learn.nopBaiThatBaiThu'),
       );
     }
   };
@@ -258,17 +273,19 @@ const QuizPlayPage: React.FC = () => {
         <View style={styles.centered}>
           <Text style={styles.meta}>
             {premiumLocked
-              ? 'Đề này dành cho thành viên Premium.'
-              : 'Không tải được bài tập này.'}
+              ? tNow('learn.deNayDanhChoThanh')
+              : tNow('learn.khongTaiDuocBaiTap')}
           </Text>
           <AppButton
             style={styles.button}
             onClick={() =>
               premiumLocked
-                ? openUpgrade('Đề này dành cho thành viên Premium.')
+                ? openUpgrade(tNow('learn.deNayDanhChoThanh'))
                 : refetch()
             }>
-            {premiumLocked ? 'Nâng cấp Premium' : 'Thử lại'}
+            {premiumLocked
+              ? tNow('learn.nangCapPremium')
+              : tNow('learn.thuLai')}
           </AppButton>
         </View>
       </View>
@@ -314,7 +331,9 @@ const QuizPlayPage: React.FC = () => {
   const sidebarEl = (
     <ExamSidebar
       timerLabel={
-        secondsLeft !== null ? 'Thời gian còn lại' : 'Thời gian đã làm'
+        secondsLeft !== null
+          ? tNow('learn.thoiGianConLai')
+          : tNow('learn.thoiGianDaLam')
       }
       timerText={fmt(secondsLeft !== null ? Math.max(secondsLeft, 0) : elapsed)}
       warn={secondsLeft !== null && secondsLeft <= 60 && !result}
@@ -340,7 +359,7 @@ const QuizPlayPage: React.FC = () => {
         hasPassages && pages.length > 1 ? (
           <>
             <Button disabled={page <= 0} onClick={() => goPage(page - 1)}>
-              Bài đọc trước
+              {tNow('learn.baiDocTruoc')}
             </Button>
             <Text style={styles.meta}>
               {`${Math.min(page, pages.length - 1) + 1}/${pages.length}`}
@@ -350,7 +369,7 @@ const QuizPlayPage: React.FC = () => {
               ghost
               disabled={page >= pages.length - 1}
               onClick={() => goPage(page + 1)}>
-              Tiếp tục
+              {tNow('learn.tiepTuc')}
             </Button>
           </>
         ) : undefined
@@ -360,46 +379,44 @@ const QuizPlayPage: React.FC = () => {
   return (
     <View style={styles.page}>
       <Modal
-        title="Thoát bài làm?"
+        title={tNow('learn.thoatBaiLam')}
         open={exitGuard.showExitWarning}
-        okText="Thoát"
-        cancelText="Tiếp tục làm bài"
+        okText={tNow('learn.thoat')}
+        cancelText={tNow('learn.tiepTucLamBai')}
         okButtonProps={{ danger: true }}
         onCancel={exitGuard.cancelExit}
         onOk={exitGuard.confirmExit}>
         <p>
-          Bài làm đang trong tiến trình. Nếu thoát bây giờ,{' '}
-          <strong>
-            các câu đã chọn sẽ không được lưu và bài chưa được nộp
-          </strong>
-          .
+          {tNow('learn.baiLamDangTrongTien')}{' '}
+          <strong>{tNow('learn.cacCauDaChonSe')}</strong>.
         </p>
       </Modal>
       <View
         style={styles.backButton}
         {...asButton(
           inProgress ? exitGuard.requestExit : () => router.push(practiceUrl),
-          inProgress ? 'Thoát bài làm' : 'Quay lại',
+          inProgress ? tNow('learn.thoatBaiLam2') : tNow('learn.quayLai'),
         )}>
         <Text style={styles.backButtonText}>
-          {inProgress ? '← Thoát' : '← Quay lại'}
+          {inProgress ? tNow('learn.thoat2') : tNow('learn.quayLai2')}
         </Text>
       </View>
       <Text role="heading" aria-level={1} style={styles.title}>
         {quiz.title}
       </Text>
       <Text style={styles.meta}>
-        {visibleQuestions.length} câu · đạt từ {quiz.passThresholdPercent}%
+        {visibleQuestions.length} {tNow('learn.cauDatTu')}{' '}
+        {quiz.passThresholdPercent}%
         {attemptsLeft !== null
-          ? ` · còn ${Math.max(attemptsLeft, 0)} lượt`
+          ? tNow('learn.conLuot', { p0: Math.max(attemptsLeft, 0) })
           : ''}
       </Text>
 
       {outOfAttempts && !result && (
         <View style={styles.scoreCard}>
-          <Text style={styles.failed}>Bạn đã hết lượt làm bài này.</Text>
+          <Text style={styles.failed}>{tNow('learn.banDaHetLuotLam')}</Text>
           <AppButton style={styles.button} onClick={() => router.back()}>
-            Quay lại bài học
+            {tNow('learn.quayLaiBaiHoc')}
           </AppButton>
         </View>
       )}
@@ -407,24 +424,25 @@ const QuizPlayPage: React.FC = () => {
       {result && (
         <View style={styles.scoreCard} role="status">
           <Text style={styles.scoreValue}>
-            {result.correctCount}/{result.totalQuestions} câu đúng (
+            {result.correctCount}/{result.totalQuestions}{' '}
+            {tNow('learn.cauDung')}
             {result.percent}%)
           </Text>
           <Text style={result.passed ? styles.passed : styles.failed}>
             {result.passed
-              ? 'Chúc mừng, bạn đã đạt!'
-              : `Chưa đạt (cần ${result.passThresholdPercent}%).`}
+              ? tNow('learn.chucMungBanDaDat')
+              : tNow('learn.chuaDatCan', { p0: result.passThresholdPercent })}
           </Text>
           <View style={styles.actions}>
             <AppButton style={styles.button} onClick={() => router.back()}>
-              Quay lại bài học
+              {tNow('learn.quayLaiBaiHoc')}
             </AppButton>
             {(attemptsLeft === null || attemptsLeft > 1) && (
               <AppButton
                 type="primary"
                 style={styles.button}
                 onClick={() => refetch()}>
-                Làm lại
+                {tNow('learn.lamLai')}
               </AppButton>
             )}
           </View>
@@ -433,27 +451,27 @@ const QuizPlayPage: React.FC = () => {
 
       {!started && !outOfAttempts && (
         <View style={styles.card}>
-          <Text style={styles.chooserTitle}>Chọn phần thi</Text>
-          <Text style={styles.meta}>
-            Làm toàn bộ đề như thi thật, hoặc chỉ luyện phần Nghe, phần Đọc hay
-            từng Part. Lượt làm 1 phần không tính vào điểm cao nhất của đề.
-          </Text>
+          <Text style={styles.chooserTitle}>{tNow('learn.chonPhanThi')}</Text>
+          <Text style={styles.meta}>{tNow('learn.lamToanBoDeNhu')}</Text>
           <View style={styles.actions}>
             <Button
               type={
                 draftParts.length === allParts.length ? 'primary' : 'default'
               }
               onClick={() => setDraftParts(allParts)}>
-              Toàn bộ đề ({quiz.questions.length} câu)
+              {tNow('learn.toanBoDe')}
+              {quiz.questions.length} {tNow('learn.cau')}
             </Button>
             {!!listeningParts.length && (
               <Button onClick={() => setDraftParts(listeningParts)}>
-                Phần Nghe ({countOf(listeningParts)} câu)
+                {tNow('learn.phanNghe')}
+                {countOf(listeningParts)} {tNow('learn.cau')}
               </Button>
             )}
             {!!readingParts.length && (
               <Button onClick={() => setDraftParts(readingParts)}>
-                Phần Đọc ({countOf(readingParts)} câu)
+                {tNow('learn.phanDoc')}
+                {countOf(readingParts)} {tNow('learn.cau')}
               </Button>
             )}
           </View>
@@ -469,12 +487,20 @@ const QuizPlayPage: React.FC = () => {
                       : prev.filter(x => x !== p),
                   )
                 }>
-                {`${PART_LABEL[p] ?? `Part ${p}`} · ${countOf([p])} câu`}
+                {tNow('learn.cau2', {
+                  p0: PART_LABEL[p] ?? `Part ${p}`,
+                  p1: countOf([p]),
+                })}
               </Checkbox>
             ))}
           </View>
           <Text style={styles.meta}>
-            {`Đã chọn ${countOf(draftParts)} câu${draftMinutes ? ` · thời gian ${draftMinutes} phút` : ''}`}
+            {tNow('learn.daChonCau', {
+              p0: countOf(draftParts),
+              p1: draftMinutes
+                ? tNow('learn.timeMin', { p0: draftMinutes })
+                : '',
+            })}
           </Text>
           <View style={styles.actions}>
             <AppButton
@@ -482,7 +508,7 @@ const QuizPlayPage: React.FC = () => {
               style={styles.button}
               disabled={!draftParts.length}
               onClick={() => startExam(draftParts)}>
-              Bắt đầu làm bài
+              {tNow('learn.batDauLamBai')}
             </AppButton>
           </View>
         </View>
@@ -508,7 +534,9 @@ const QuizPlayPage: React.FC = () => {
                   ...styles.audioBar,
                   ...(split ? { top: 72 + barH + 8 } : null),
                 }}>
-                <Text style={styles.audioBarLabel}>Bài nghe</Text>
+                <Text style={styles.audioBarLabel}>
+                  {tNow('learn.baiNghe')}
+                </Text>
                 <audio
                   ref={audioRef}
                   controls
@@ -519,7 +547,7 @@ const QuizPlayPage: React.FC = () => {
                       e.currentTarget.currentTime = firstAudioStart;
                   }}
                   src={sharedAudio}
-                  aria-label="Âm thanh bài nghe"
+                  aria-label={tNow('learn.amThanhBaiNghe')}
                   style={{ flex: 1, minWidth: 0, height: 40 }}
                 />
                 {partJumps.length > 1 &&
@@ -563,7 +591,7 @@ const QuizPlayPage: React.FC = () => {
                         {showImage && (
                           <img
                             src={q.imageUrl}
-                            alt={`Hình cho câu ${pos + 1}`}
+                            alt={tNow('learn.hinhChoCau', { p0: pos + 1 })}
                             loading="lazy"
                             style={{
                               maxWidth: '100%',
@@ -578,7 +606,9 @@ const QuizPlayPage: React.FC = () => {
                             controls
                             preload="none"
                             src={q.audioUrl}
-                            aria-label={`Âm thanh cho câu ${pos + 1}`}
+                            aria-label={tNow('learn.amThanhChoCau', {
+                              p0: pos + 1,
+                            })}
                             style={{ width: '100%' }}
                           />
                         )}
@@ -591,7 +621,9 @@ const QuizPlayPage: React.FC = () => {
                             <Text style={styles.qText}>{q.questionText}</Text>
                           )}
                           {q.type === 'dragdrop' && (
-                            <Text style={styles.qText}>Điền vào ô trống</Text>
+                            <Text style={styles.qText}>
+                              {tNow('learn.dienVaoOTrong')}
+                            </Text>
                           )}
                         </View>
                         {review && (
@@ -599,7 +631,9 @@ const QuizPlayPage: React.FC = () => {
                             style={
                               review.correct ? styles.passed : styles.failed
                             }>
-                            {review.correct ? 'Đúng' : 'Chưa đúng'}
+                            {review.correct
+                              ? tNow('learn.dung')
+                              : tNow('learn.chuaDung')}
                           </Text>
                         )}
 
@@ -655,7 +689,7 @@ const QuizPlayPage: React.FC = () => {
                         {q.type === 'multiple' && (
                           <View style={{ gap: 8 }}>
                             <Text style={styles.qHint}>
-                              Chọn tất cả đáp án đúng
+                              {tNow('learn.chonTatCaDapAn')}
                             </Text>
                             {q.answers.map(a => {
                               const on =

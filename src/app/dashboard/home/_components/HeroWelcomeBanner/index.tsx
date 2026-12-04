@@ -8,26 +8,22 @@ import { fireConfetti } from '@/utils/confetti';
 import { HeroWelcomeBannerProps } from './types';
 import styles from './styles';
 
-const INSPIRATIONAL_QUOTES = [
-  'Mỗi ngày tiến bộ 1% sẽ tạo nên sự khác biệt phi thường.',
-  'Hành trình vạn dặm bắt đầu từ một bài học hôm nay.',
-  'Kỹ năng vững vàng - Tự tin chinh phục chứng chỉ MOS.',
-  'Học tập chủ động là chìa khóa mở mọi cánh cửa tương lai.',
-  'Kiên trì là con đường ngắn nhất dẫn tới thành công.',
-];
+import { useT } from '@/i18n/LangProvider';
+import { tNow } from '@/i18n';
+const quotes = () => tNow('home.quotes', { returnObjects: true }) as string[];
 
 const greetingByHour = () => {
   const hour = new Date().getHours();
-  if (hour < 11) return 'Chào buổi sáng';
-  if (hour < 18) return 'Chào buổi chiều';
-  return 'Chào buổi tối';
+  if (hour < 11) return tNow('home.morning');
+  if (hour < 18) return tNow('home.afternoon');
+  return tNow('home.evening');
 };
 
 const getLevelInfo = (xp: number) => {
   if (xp < 300) {
     return {
       level: 1,
-      title: 'Tập sự VHU',
+      title: tNow('home.level1'),
       currentXp: xp,
       nextLevelXp: 300,
       progress: Math.min(100, Math.round((xp / 300) * 100)),
@@ -36,7 +32,7 @@ const getLevelInfo = (xp: number) => {
   if (xp < 800) {
     return {
       level: 2,
-      title: 'Chiến binh MOS',
+      title: tNow('home.level2'),
       currentXp: xp - 300,
       nextLevelXp: 500,
       progress: Math.min(100, Math.round(((xp - 300) / 500) * 100)),
@@ -45,7 +41,7 @@ const getLevelInfo = (xp: number) => {
   if (xp < 1600) {
     return {
       level: 3,
-      title: 'Chuyên viên Tin học',
+      title: tNow('home.level3'),
       currentXp: xp - 800,
       nextLevelXp: 800,
       progress: Math.min(100, Math.round(((xp - 800) / 800) * 100)),
@@ -53,7 +49,7 @@ const getLevelInfo = (xp: number) => {
   }
   return {
     level: 4,
-    title: 'Bậc thầy MOS & AI',
+    title: tNow('home.level4'),
     currentXp: xp,
     nextLevelXp: xp,
     progress: 100,
@@ -61,21 +57,23 @@ const getLevelInfo = (xp: number) => {
 };
 
 export const HeroWelcomeBanner: React.FC<HeroWelcomeBannerProps> = ({
-  fullName = 'Học viên',
+  fullName = '',
   streakDays = 0,
   completedLessonsCount = 0,
   weeklyMinutes = 0,
 }) => {
+  const t = useT();
   const firstName = useMemo(() => {
-    return fullName.trim().split(' ').slice(-1)[0] || 'Học viên';
-  }, [fullName]);
+    return fullName.trim().split(' ').slice(-1)[0] || t('home.student');
+  }, [fullName, t]);
 
   const randomQuote = useMemo(() => {
     const dayOfYear = Math.floor(
       (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) /
         (1000 * 60 * 60 * 24),
     );
-    return INSPIRATIONAL_QUOTES[dayOfYear % INSPIRATIONAL_QUOTES.length];
+    const list = quotes();
+    return list[dayOfYear % list.length];
   }, []);
 
   // Tính toán Gamification: XP & Level
@@ -122,10 +120,12 @@ export const HeroWelcomeBanner: React.FC<HeroWelcomeBannerProps> = ({
             style={styles.streakBadge}
             {...({
               role: 'img',
-              'aria-label': `Chuỗi ngày học: ${streakDays} ngày`,
+              'aria-label': t('home.streakAria', { n: streakDays }),
             } as object)}>
             <FireOutlined size={20} color="#ea580c" />
-            <Text style={styles.streakText}>{streakDays} ngày</Text>
+            <Text style={styles.streakText}>
+              {t('home.days', { n: streakDays })}
+            </Text>
             <Text style={styles.streakSubText}>Streak 🔥</Text>
           </View>
 
@@ -134,7 +134,10 @@ export const HeroWelcomeBanner: React.FC<HeroWelcomeBannerProps> = ({
             style={styles.levelBadge}
             {...({
               role: 'img',
-              'aria-label': `Cấp độ ${levelInfo.level}: ${levelInfo.title}`,
+              'aria-label': t('home.levelAria', {
+                level: levelInfo.level,
+                title: levelInfo.title,
+              }),
             } as object)}>
             <TrophyOutlined size={18} color="var(--color-vhu-primary)" />
             <Text style={[styles.levelText, { flexShrink: 1, minWidth: 0 }]}>
@@ -149,22 +152,24 @@ export const HeroWelcomeBanner: React.FC<HeroWelcomeBannerProps> = ({
         <View style={styles.gamificationHeader}>
           <View style={styles.levelInfoCol}>
             <Text style={styles.levelRankLabel}>
-              Tiến trình Cấp độ {levelInfo.level}
+              {t('home.levelProgress', { level: levelInfo.level })}
             </Text>
             <Text style={styles.xpCountText}>
               {levelInfo.progress === 100
-                ? `${totalXp} XP (Tối đa)`
+                ? t('home.xpMax', { xp: totalXp })
                 : `${levelInfo.currentXp}/${levelInfo.nextLevelXp} XP`}
             </Text>
           </View>
-          <Text style={styles.xpCountText}>Tổng: {totalXp} XP tích lũy</Text>
+          <Text style={styles.xpCountText}>
+            {t('home.xpTotal', { xp: totalXp })}
+          </Text>
         </View>
 
         <View
           style={styles.progressBarWrapper}
           {...({
             role: 'progressbar',
-            'aria-label': 'Thanh tiến độ kinh nghiệm',
+            'aria-label': t('home.xpBar'),
             'aria-valuemin': 0,
             'aria-valuemax': 100,
             'aria-valuenow': levelInfo.progress,
@@ -179,8 +184,10 @@ export const HeroWelcomeBanner: React.FC<HeroWelcomeBannerProps> = ({
 
         <View style={styles.dailyGoalRow}>
           <Text style={styles.dailyGoalText}>
-            🎯 Mục tiêu ngày: {dailyGoalPercent}% hoàn thành (
-            {Math.min(30, Math.round((dailyGoalPercent * 30) / 100))}/30 phút)
+            {t('home.dailyGoal', {
+              pct: dailyGoalPercent,
+              done: Math.min(30, Math.round((dailyGoalPercent * 30) / 100)),
+            })}
           </Text>
 
           <View
@@ -189,7 +196,7 @@ export const HeroWelcomeBanner: React.FC<HeroWelcomeBannerProps> = ({
               !isExpFull && styles.celebrateBtnDisabled,
             ]}
             {...(isExpFull
-              ? asButton(handleCelebrate, 'Chúc mừng hoàn thành mục tiêu')
+              ? asButton(handleCelebrate, t('home.celebrateAria'))
               : { 'aria-disabled': true })}
             onClick={isExpFull ? handleCelebrate : undefined}>
             <Text
@@ -197,9 +204,7 @@ export const HeroWelcomeBanner: React.FC<HeroWelcomeBannerProps> = ({
                 styles.celebrateBtnText,
                 !isExpFull && styles.celebrateBtnTextDisabled,
               ]}>
-              {isExpFull
-                ? '🎉 Nhận thưởng / Ăn mừng'
-                : '🔒 Cần đầy XP để nhận thưởng'}
+              {isExpFull ? t('home.celebrate') : t('home.needXp')}
             </Text>
           </View>
         </View>

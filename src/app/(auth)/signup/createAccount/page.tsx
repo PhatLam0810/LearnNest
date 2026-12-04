@@ -13,6 +13,7 @@ import { useResponsive } from '@/styles/responsive';
 import typography from '@/styles/typography';
 import { messageApi } from '@hooks';
 
+import { useT } from '@/i18n/LangProvider';
 type FieldType = {
   otp: string;
   password: string;
@@ -20,6 +21,7 @@ type FieldType = {
 };
 
 const CreateAccountPage = () => {
+  const t = useT();
   const [form] = Form.useForm<FieldType>();
   const dispatch = useAppDispatch();
   const { sendOtpInfo } = useAppSelector(state => state.authReducer);
@@ -35,7 +37,7 @@ const CreateAccountPage = () => {
     if (sendOtpInfo) {
       messageApi.open({
         type: 'success',
-        content: `Mã OTP đã được gửi đến ${sendOtpInfo.email}`,
+        content: t('auth.otpSent', { email: sendOtpInfo.email }),
         duration: 5,
       });
     }
@@ -55,26 +57,25 @@ const CreateAccountPage = () => {
         {contextHolder}
         <View>
           <Link href="/signup" className="auth-back-btn">
-            <ArrowLeftOutlined /> Quay lại
+            <ArrowLeftOutlined /> {t('auth.back')}
           </Link>
           <div className="auth-steps">
-            <span className="auth-steps__label">Bước 2/2</span>
+            <span className="auth-steps__label">{t('auth.step2')}</span>
             <span className="auth-steps__dot" />
             <span className="auth-steps__dot auth-steps__dot--active" />
           </div>
           <View style={styles.subContainer}>
             <Text
               style={isMobile ? typography.titleMMobile : typography.titleM}>
-              Tạo tài khoản của bạn
+              {t('auth.createTitle')}
             </Text>
             <Text style={isMobile ? typography.body2Mobile : typography.body2}>
-              Ở bước tiếp theo, chúng tôi sẽ tìm hiểu về sở thích và kỹ năng của
-              bạn.
+              {t('auth.nextStepNote')}
             </Text>
             <Text style={styles.description}>
-              Nhập mã OTP chúng tôi vừa gửi đến email{' '}
-              <Text style={styles.email}>{sendOtpInfo?.email}</Text> để xác
-              minh.
+              {t('auth.otpPrompt')}{' '}
+              <Text style={styles.email}>{sendOtpInfo?.email}</Text>{' '}
+              {t('auth.otpPromptEnd')}
             </Text>
           </View>
 
@@ -89,7 +90,7 @@ const CreateAccountPage = () => {
                   otp: data.otp,
                 }).unwrap();
               } catch (e: any) {
-                messageApi.error(e?.data?.message || 'Mã OTP không đúng');
+                messageApi.error(e?.data?.message || t('auth.otpWrong'));
                 return;
               }
               try {
@@ -97,11 +98,11 @@ const CreateAccountPage = () => {
                   email: sendOtpInfo.email,
                   password: data.password,
                 }).unwrap();
-                messageApi.success('Đăng ký thành công! Vui lòng đăng nhập.');
+                messageApi.success(t('auth.signupOk'));
                 dispatch(authAction.setSignUpInfo(signUpRes));
                 router.push('/login');
               } catch (e: any) {
-                messageApi.error(e?.data?.message || 'Email đã tồn tại');
+                messageApi.error(e?.data?.message || t('auth.emailExists'));
               }
             }}
             layout="vertical"
@@ -115,24 +116,9 @@ const CreateAccountPage = () => {
               name={'otp'}
               labelCol={{ span: 24 }}
               style={{ width: '100%', marginBottom: 0 }}
-              rules={[{ required: true, message: 'Vui lòng nhập mã OTP' }]}>
-              <AppInput placeholder="Nhập mã OTP" style={{ width: '100%' }} />
-            </Form.Item>
-
-            <Form.Item<FieldType>
-              label={
-                <Text style={styles.labelText}>
-                  <Text style={{ color: 'red' }}>*</Text> Mật khẩu
-                </Text>
-              }
-              name={'password'}
-              labelCol={{ span: 24 }}
-              style={{ width: '100%', marginBottom: 0 }}
-              rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}>
+              rules={[{ required: true, message: t('auth.otpRequired') }]}>
               <AppInput
-                type="Password"
-                prefix={<LockOutlined style={{ color: '#6b7280' }} />}
-                placeholder="Nhập mật khẩu của bạn"
+                placeholder={t('auth.otpPlaceholder')}
                 style={{ width: '100%' }}
               />
             </Form.Item>
@@ -140,7 +126,26 @@ const CreateAccountPage = () => {
             <Form.Item<FieldType>
               label={
                 <Text style={styles.labelText}>
-                  <Text style={{ color: 'red' }}>*</Text> Xác nhận mật khẩu
+                  <Text style={{ color: 'red' }}>*</Text> {t('auth.password')}
+                </Text>
+              }
+              name={'password'}
+              labelCol={{ span: 24 }}
+              style={{ width: '100%', marginBottom: 0 }}
+              rules={[{ required: true, message: t('auth.passwordRequired') }]}>
+              <AppInput
+                type="Password"
+                prefix={<LockOutlined style={{ color: '#6b7280' }} />}
+                placeholder={t('auth.passwordPlaceholder')}
+                style={{ width: '100%' }}
+              />
+            </Form.Item>
+
+            <Form.Item<FieldType>
+              label={
+                <Text style={styles.labelText}>
+                  <Text style={{ color: 'red' }}>*</Text>{' '}
+                  {t('auth.confirmPassword')}
                 </Text>
               }
               name={'confirmPassword'}
@@ -148,22 +153,20 @@ const CreateAccountPage = () => {
               labelCol={{ span: 24 }}
               style={{ width: '100%', marginBottom: 16 }}
               rules={[
-                { required: true, message: 'Vui lòng xác nhận mật khẩu' },
+                { required: true, message: t('auth.confirmRequired') },
                 ({ getFieldValue }) => ({
                   validator(_, value) {
                     if (!value || getFieldValue('password') === value) {
                       return Promise.resolve();
                     }
-                    return Promise.reject(
-                      new Error('Mật khẩu xác nhận không khớp'),
-                    );
+                    return Promise.reject(new Error(t('auth.confirmMismatch')));
                   },
                 }),
               ]}>
               <AppInput
                 type="Password"
                 prefix={<LockOutlined style={{ color: '#6b7280' }} />}
-                placeholder="Xác nhận mật khẩu của bạn"
+                placeholder={t('auth.confirmPlaceholder')}
                 style={{ width: '100%' }}
               />
             </Form.Item>
@@ -184,7 +187,7 @@ const CreateAccountPage = () => {
                         : {}),
                     }}
                     htmlType="submit">
-                    Đăng ký
+                    {t('auth.signup')}
                   </AppButton>
                 );
               }}

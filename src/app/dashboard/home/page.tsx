@@ -19,12 +19,14 @@ import UpcomingDeadlines from './_components/UpcomingDeadlines';
 import AllCoursesGrid from './_components/AllCoursesGrid';
 import styles from './styles';
 
+import { useT } from '@/i18n/LangProvider';
 // Trang Chủ - dashboard cá nhân hóa hiện đại phong cách EdTech (Coursera + Duolingo):
 // - Hero Welcome Banner: Chào tên, Streak 🔥 morphicon, châm ngôn học tập, Level/XP & Daily Goal
 // - Resume Learning Card: Thẻ nổi bật bo góc 16px, gradient progress, icon Play morphing
 // - Bento Grid: Trực quan hóa giờ học, bài hoàn thành, đề thi MOS, thứ hạng & huy hiệu
 // - Khóa học đang học, Lộ trình AI gợi ý, và Danh mục khóa học toàn diện
 const HomeOverview: React.FC = () => {
+  const t = useT();
   const router = useRouter();
   const { isMobile, isTablet } = useResponsive();
   const { userProfile } =
@@ -101,7 +103,7 @@ const HomeOverview: React.FC = () => {
             <View style={styles.continuingCol}>
               <View style={styles.titleContainer}>
                 <Text style={styles.title}>
-                  {myCourses?.length ? 'Đang học' : 'Khóa học gợi ý cho bạn'}
+                  {myCourses?.length ? t('home.studying') : t('home.suggested')}
                 </Text>
                 <AppButton
                   type="text"
@@ -113,7 +115,7 @@ const HomeOverview: React.FC = () => {
                         : '/dashboard/lesson',
                     )
                   }>
-                  Xem tất cả →
+                  {t('common.seeAllArrow')}
                 </AppButton>
               </View>
               {myCourses?.length ? (
@@ -137,12 +139,12 @@ const HomeOverview: React.FC = () => {
           {Boolean(myCourses?.length) && (
             <View style={[styles.section, styles.sectionSpacing]}>
               <View style={styles.titleContainer}>
-                <Text style={styles.title}>Khám phá khóa học khác</Text>
+                <Text style={styles.title}>{t('home.explore')}</Text>
                 <AppButton
                   type="text"
                   style={styles.seeAllBtn}
                   onClick={() => router.push('/dashboard/lesson')}>
-                  Xem tất cả →
+                  {t('common.seeAllArrow')}
                 </AppButton>
               </View>
               <AllCoursesGrid enrolledIds={enrolledIds} />

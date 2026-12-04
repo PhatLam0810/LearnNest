@@ -20,6 +20,7 @@ import { useResponsive } from '@/styles/responsive';
 import { convertDurationToTime } from '@utils/time';
 import styles from './styles';
 import { messageApi } from '@hooks';
+import { tNow } from '@/i18n';
 
 interface LessonDetailPageProps {
   id: string;
@@ -39,6 +40,13 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
     isError,
     refetch,
   } = dashboardQuery.useGetLessonIdQuery({ id });
+  // Cùng nguồn với nhãn "Đang học" ở thẻ khóa học (/dashboard/lesson): đã
+  // đăng ký mà chưa xong bài nào vẫn là "đang học", không phải "bắt đầu".
+  const { data: myCourses } = dashboardQuery.useGetMyCoursesQuery(
+    userProfile?._id || '',
+    { skip: !userProfile?._id },
+  );
+  const isEnrolled = !!myCourses?.some(c => c.lessonId === id);
   // Dùng chung cache với CourseRatingSection (cùng 1 lessonId) - RTK Query
   // gộp lại thành 1 request, không gọi API 2 lần.
   const { data: ratingSummary } = dashboardQuery.useGetCourseRatingQuery(
@@ -184,9 +192,10 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
     it => !isItemCompleted(it),
   );
   const continueButtonLabel =
-    completedContentCount > 0 && firstIncompleteContentIndex >= 0
-      ? `Tiếp tục bài ${firstIncompleteContentIndex + 1}`
-      : 'Bắt đầu khóa học';
+    (completedContentCount > 0 || isEnrolled) &&
+    firstIncompleteContentIndex >= 0
+      ? tNow('learn.tiepTucBai', { p0: firstIncompleteContentIndex + 1 })
+      : tNow('learn.batDauKhoaHoc');
 
   // Logic thật nằm ở utils/isTaskAccessible.ts (dùng chung với
   // ModuleDetailPage, có test riêng).
@@ -201,8 +210,7 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
     if (!userProfile?._id || !lessonDetail?._id) {
       messageApi.open({
         type: 'error',
-        content:
-          'Không xác định được người dùng hoặc bài học, vui lòng tải lại trang.',
+        content: tNow('learn.khongXacDinhDuocNguoi'),
         duration: 5,
       });
       return;
@@ -251,7 +259,7 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
       if (!targetModule || !targetItem) {
         messageApi.open({
           type: 'error',
-          content: 'Khóa học này hiện chưa có nội dung.',
+          content: tNow('learn.khoaHocNayHienChua'),
           duration: 5,
         });
         return;
@@ -272,7 +280,7 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
       console.error('handleStartLesson error:', error);
       messageApi.open({
         type: 'error',
-        content: 'Vui lòng thử lại.',
+        content: tNow('learn.vuiLongThuLai'),
         duration: 5,
       });
     } finally {
@@ -290,12 +298,16 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
     const completed = isItemCompleted(entry);
     const current =
       !completed && !locked && idx === firstIncompleteContentIndex;
-    const stateLabel = completed ? 'Đã xong' : current ? 'Đang học' : 'Chưa mở';
+    const stateLabel = completed
+      ? tNow('learn.daXong')
+      : current
+        ? tNow('learn.dangHoc')
+        : tNow('learn.chuaMo');
     const meta = isTask
-      ? `Bài thực hành ${data.subject}`
+      ? tNow('learn.baiThucHanh', { p0: data.subject })
       : data.type !== 'Text'
         ? convertDurationToTime(data.duration)
-        : 'Trắc nghiệm';
+        : tNow('learn.tracNghiem');
 
     const open = () => {
       if (locked) return;
@@ -388,13 +400,11 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
   const curriculum = (
     <View style={styles.curriculum}>
       <View style={styles.curriculumHeader}>
-        <Text style={styles.cardTitle}>Nội dung khóa học</Text>
+        <Text style={styles.cardTitle}>{tNow('learn.noiDungKhoaHoc')}</Text>
       </View>
       {lessonSeq.length === 0 ? (
         <View style={styles.emptyBox}>
-          <Text style={styles.emptyText}>
-            Khóa học này chưa có nội dung. Vui lòng quay lại sau.
-          </Text>
+          <Text style={styles.emptyText}>{tNow('learn.khoaHocNayChuaCo')}</Text>
         </View>
       ) : (
         (lessonDetail?.modules || []).map(moduleItem => {
@@ -405,8 +415,9 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
                 <Text style={styles.moduleTitle} numberOfLines={1}>
                   {moduleItem.title}
                 </Text>
-                <Text
-                  style={styles.moduleCount}>{`${entries.length} bài`}</Text>
+                <Text style={styles.moduleCount}>
+                  {tNow('learn.bai7', { p0: entries.length })}
+                </Text>
               </View>
               {entries.map(entry => renderRow(entry, moduleItem))}
             </View>
@@ -422,13 +433,16 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
         <View style={{ gap: 8 }}>
           <View style={styles.progressRow}>
             <Text style={styles.progressLabel}>
-              {`Đã hoàn thành ${completedContentCount}/${totalContentCount} bài`}
+              {tNow('learn.daHoanThanhBai', {
+                p0: completedContentCount,
+                p1: totalContentCount,
+              })}
             </Text>
             <Text style={styles.progressPercent}>{`${progressPercent}%`}</Text>
           </View>
           <div
             role="progressbar"
-            aria-label="Tiến độ khóa học"
+            aria-label={tNow('learn.tienDoKhoaHoc')}
             aria-valuenow={progressPercent}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -446,14 +460,14 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
         type="primary"
         disabled={!hasContent}
         onClick={handleStartLesson}>
-        {hasContent ? continueButtonLabel : 'Sẽ có trong tương lai'}
+        {hasContent ? continueButtonLabel : tNow('learn.seCoTrongTuongLai')}
       </AppButton>
     </View>
   );
 
   const skillsCard = !!lessonDetail?.learnedSkills?.length && (
     <View style={styles.card}>
-      <Text style={styles.cardSubTitle}>Bạn sẽ học được</Text>
+      <Text style={styles.cardSubTitle}>{tNow('learn.banSeHocDuoc')}</Text>
       {lessonDetail.learnedSkills.map((item: string, idx: number) => (
         <View key={idx} style={styles.skillRow}>
           <CheckOutlined aria-hidden style={styles.skillIcon} />
@@ -490,11 +504,13 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
     return (
       <View style={styles.container}>
         <View style={styles.errorBox}>
-          <Text style={styles.errorText}>Không tải được khóa học.</Text>
+          <Text style={styles.errorText}>
+            {tNow('learn.khongTaiDuocKhoaHoc')}
+          </Text>
           <AppButton
             style={{ width: 'auto', height: 40 }}
             onClick={() => refetch()}>
-            Thử lại
+            {tNow('learn.thuLai')}
           </AppButton>
         </View>
       </View>
@@ -526,7 +542,14 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
               {lessonDetail.title.trim()}
             </Text>
             <Text style={styles.metaLine}>
-              {`${lessonDetail.instructor ? `Giảng viên: ${lessonDetail.instructor} · ` : ''}${lessonDetail.totalLibraries} bài · ${convertDurationToTime(lessonDetail.totalDuration)} · Cập nhật ${dayjs(lessonDetail.updatedAt).format('DD/MM/YYYY')}`}
+              {tNow('learn.baiCapNhat', {
+                p0: lessonDetail.instructor
+                  ? tNow('learn.instructorBy', { p0: lessonDetail.instructor })
+                  : '',
+                p1: lessonDetail.totalLibraries,
+                p2: convertDurationToTime(lessonDetail.totalDuration),
+                p3: dayjs(lessonDetail.updatedAt).format('DD/MM/YYYY'),
+              })}
             </Text>
             <View style={styles.ratingRow}>
               {[1, 2, 3, 4, 5].map(n =>
@@ -542,8 +565,11 @@ const LessonDetailPage = ({ id }: LessonDetailPageProps) => {
               )}
               <Text style={styles.ratingText}>
                 {ratingSummary?.ratingCount
-                  ? `${averageRating.toFixed(1)} (${ratingSummary.ratingCount} đánh giá)`
-                  : 'Chưa có đánh giá'}
+                  ? tNow('learn.danhGia', {
+                      p0: averageRating.toFixed(1),
+                      p1: ratingSummary.ratingCount,
+                    })
+                  : tNow('learn.chuaCoDanhGia')}
               </Text>
             </View>
             <Text style={styles.description}>{lessonDetail.description}</Text>

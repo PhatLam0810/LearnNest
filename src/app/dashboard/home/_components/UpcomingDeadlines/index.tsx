@@ -5,20 +5,23 @@ import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import { dashboardQuery } from '~mdDashboard/redux';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
+import { useT } from '@/i18n/LangProvider';
 const MAX_ROWS = 3;
 
 const daysLabel = (due: string) => {
   const days = dayjs(due).startOf('day').diff(dayjs().startOf('day'), 'day');
-  if (days < 0) return 'Quá hạn';
-  if (days === 0) return 'Hôm nay';
-  return `${days} ngày`;
+  if (days < 0) return tNow('home.overdue');
+  if (days === 0) return tNow('home.today');
+  return tNow('home.days', { n: days });
 };
 
 // "Hạn nộp gần nhất": bài thực hành được giao cho lớp mà học viên chưa nộp.
 // Không có bài nào cần nộp thì ẩn cả khối (không chiếm chỗ ở Trang Chủ).
 const UpcomingDeadlines: React.FC = () => {
   const router = useRouter();
+  const t = useT();
   const { data } = dashboardQuery.useGetMyAssignmentsQuery();
   const rows = (data ?? [])
     .filter(a => a.status === 'not_submitted')
@@ -28,7 +31,7 @@ const UpcomingDeadlines: React.FC = () => {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Hạn nộp gần nhất</Text>
+      <Text style={styles.title}>{t('home.deadlines')}</Text>
       {rows.map(a => (
         <button
           key={a.assignmentId}

@@ -4,6 +4,7 @@ import { Text, View } from 'react-native-web';
 import AppButton from '@components/AppButton';
 import { asButton } from '@/utils/asButton';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 export type ExamItemState =
   'idle' | 'answered' | 'current' | 'correct' | 'wrong';
@@ -66,7 +67,7 @@ const ExamSidebar: React.FC<Props> = ({
                 style={styles.submitCompact}
                 loading={submitting}
                 onClick={onSubmit}>
-                NỘP BÀI
+                {tNow('study.nopBai3')}
               </AppButton>
             ) : null}
           </View>
@@ -78,21 +79,30 @@ const ExamSidebar: React.FC<Props> = ({
           style={styles.submit}
           loading={submitting}
           onClick={onSubmit}>
-          NỘP BÀI
+          {tNow('study.nopBai3')}
         </AppButton>
       ) : null}
       {compact ? (
         <View
-          {...asButton(() => setGridOpen(o => !o), 'Danh sách câu hỏi')}
+          {...asButton(
+            () => setGridOpen(o => !o),
+            tNow('study.danhSachCauHoi'),
+          )}
           {...({ 'aria-expanded': gridOpen } as object)}
           style={styles.toggle}>
           <Text style={styles.toggleText}>
-            {`Đã làm ${answeredCount}/${items.length} câu · ${gridOpen ? 'Ẩn' : 'Xem'} danh sách câu ${gridOpen ? '▴' : '▾'}`}
+            {tNow('study.daLamCauDanhSach', {
+              p0: answeredCount,
+              p1: items.length,
+              p2: gridOpen ? tNow('study.hide') : tNow('study.show'),
+              p3: gridOpen ? '▴' : '▾',
+            })}
           </Text>
         </View>
       ) : (
         <Text style={styles.hint}>
-          Đã làm {answeredCount}/{items.length} câu. Bấm số để nhảy tới câu.
+          {tNow('study.daLam')} {answeredCount}/{items.length}{' '}
+          {tNow('study.cauBamSoDeNhay')}
         </Text>
       )}
       {gridOpen ? (
@@ -101,7 +111,7 @@ const ExamSidebar: React.FC<Props> = ({
           {items.map((state, i) => (
             <View
               key={i}
-              {...asButton(() => onJump(i), `Câu ${i + 1}`)}
+              {...asButton(() => onJump(i), tNow('study.cau3', { p0: i + 1 }))}
               style={{ ...styles.item, ...ITEM_STYLE[state] }}>
               <Text
                 style={{

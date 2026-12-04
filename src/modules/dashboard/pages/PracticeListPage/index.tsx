@@ -19,6 +19,7 @@ import BookmarkButton from '@components/BookmarkButton';
 import PremiumGate from '@components/PremiumGate';
 import { usePremium } from '@/modules/premium/usePremium';
 import './styles.scss';
+import { tNow } from '@/i18n';
 
 // Màu thanh tiến độ theo tỉ lệ đạt — khớp quy ước đỏ/vàng/xanh đã dùng ở
 // LessonContentOverview (admin) cho cùng ý nghĩa "yếu/trung bình/tốt".
@@ -39,7 +40,7 @@ const SUBJECT_TABS: {
   label: string;
   subject?: PracticeSubject;
 }[] = [
-  { key: 'all', label: 'Tất cả' },
+  { key: 'all', label: tNow('learn.tatCa') },
   { key: 'excel', label: 'Excel', subject: 'Excel' },
   { key: 'word', label: 'Word', subject: 'Word' },
 ];
@@ -59,6 +60,12 @@ const getDifficulty = (title: string): Difficulty => {
   if (/\(Trung bình\)\s*$/i.test(title)) return 'Trung bình';
   return 'Dễ';
 };
+// Độ khó là khóa dữ liệu (suy ra từ title tiếng Việt), chỉ dịch lúc hiển thị
+const DIFFICULTY_LABEL_KEY: Record<Difficulty, string> = {
+  Dễ: 'learn.diffEasy',
+  'Trung bình': 'learn.diffMedium',
+  'Nâng cao': 'learn.diffHard',
+};
 const DIFFICULTY_TAG_COLOR: Record<Difficulty, string> = {
   Dễ: 'success',
   'Trung bình': 'gold',
@@ -66,8 +73,18 @@ const DIFFICULTY_TAG_COLOR: Record<Difficulty, string> = {
 };
 
 const SORT_OPTIONS = [
-  { value: 'name', label: 'Tên A-Z' },
-  { value: 'difficulty', label: 'Độ khó: Dễ → Khó' },
+  {
+    value: 'name',
+    get label() {
+      return tNow('learn.tenAZ');
+    },
+  },
+  {
+    value: 'difficulty',
+    get label() {
+      return tNow('learn.doKhoDeKho');
+    },
+  },
 ] as const;
 type SortKey = (typeof SORT_OPTIONS)[number]['value'];
 
@@ -104,9 +121,7 @@ const PracticeListPage = () => {
     } catch (e: any) {
       // PREMIUM_REQUIRED đã mở modal nâng cấp ở baseQuery, khỏi báo lỗi thêm.
       if (e?.data?.code !== 'PREMIUM_REQUIRED') {
-        messageApi.error(
-          e?.data?.message || 'Không bắt đầu được đề thi thử, thử lại sau',
-        );
+        messageApi.error(e?.data?.message || tNow('learn.khongBatDauDuocDe'));
       }
       setStartingExamId(null);
     }
@@ -137,21 +152,19 @@ const PracticeListPage = () => {
 
   return (
     <div className="practice-list-page">
-      <h1 className="practice-list-heading">Thực Hành MOS</h1>
+      <h1 className="practice-list-heading">{tNow('learn.thucHanhMos')}</h1>
       <p className="practice-list-subheading">
-        Luyện tập các bài tập Word/Excel sát với đề thi MOS — nộp bài để hệ
-        thống tự động chấm điểm và hướng dẫn sửa lỗi. Bạn có thể nộp lại bao
-        nhiêu lần tuỳ ý.
+        {tNow('learn.luyenTapCacBaiTap')}
       </p>
 
       {!!retryQueue?.length && (
         <div className="practice-retry-card">
           <h2 className="practice-retry-title">
-            Cần làm lại ({retryQueue.length})
+            {tNow('learn.canLamLai')}
+            {retryQueue.length})
           </h2>
           <p className="practice-retry-desc">
-            Những bài bạn đã nộp nhưng chưa đạt — làm lại để mở khoá nội dung
-            tiếp theo và cải thiện điểm.
+            {tNow('learn.nhungBaiBanDaNop')}
           </p>
           <div className="practice-retry-list">
             {retryQueue.map(item => (
@@ -167,9 +180,12 @@ const PracticeListPage = () => {
                   {item.subject}
                 </Tag>
                 <span className="practice-retry-row-title">{item.title}</span>
-                {item.fromMockExam && <Tag color="purple">Từ đề thi thử</Tag>}
+                {item.fromMockExam && (
+                  <Tag color="purple">{tNow('learn.tuDeThiThu')}</Tag>
+                )}
                 <span className="practice-retry-row-meta">
-                  Điểm tốt nhất {item.bestScore10}/10 · {item.attempts} lần thử
+                  {tNow('learn.diemTotNhat')} {item.bestScore10}/10 ·{' '}
+                  {item.attempts} {tNow('learn.lanThu')}
                 </span>
               </div>
             ))}
@@ -179,10 +195,11 @@ const PracticeListPage = () => {
 
       {!!weakSkills?.length && (
         <div className="practice-weak-skills-card">
-          <h2 className="practice-weak-skills-title">Điểm yếu của bạn</h2>
+          <h2 className="practice-weak-skills-title">
+            {tNow('learn.diemYeuCuaBan')}
+          </h2>
           <p className="practice-weak-skills-desc">
-            Tỉ lệ làm đúng qua các lần nộp bài cho từng kỹ năng — thấp nghĩa là
-            bạn hay sai ở kỹ năng đó, nên ưu tiên luyện lại trước.
+            {tNow('learn.tiLeLamDungQua')}
           </p>
           {weakSkills.slice(0, 5).map(w => (
             <div key={w.group} className="practice-weak-skill-row">
@@ -199,20 +216,19 @@ const PracticeListPage = () => {
               <span
                 className="practice-weak-skill-pct"
                 style={{ color: weakSkillColor(w.passRate) }}>
-                {w.passRate.toFixed(0)}% ({w.passed}/{w.attempts} lần đạt)
+                {w.passRate.toFixed(0)}% ({w.passed}/{w.attempts}{' '}
+                {tNow('learn.lanDat')}
               </span>
             </div>
           ))}
           {!isPremium && weakSkills.length >= 3 && (
             <p className="practice-weak-skills-desc">
-              Gói miễn phí chỉ hiện 3 kỹ năng yếu nhất.{' '}
+              {tNow('learn.goiMienPhiChiHien')}{' '}
               <button
                 type="button"
                 className="practice-link-btn"
-                onClick={() =>
-                  openUpgrade('Nâng cấp Premium để xem đầy đủ kỹ năng yếu.')
-                }>
-                Nâng cấp để xem đầy đủ
+                onClick={() => openUpgrade(tNow('learn.nangCapPremiumDeXem'))}>
+                {tNow('learn.nangCapDeXemDay')}
               </button>
             </p>
           )}
@@ -222,23 +238,25 @@ const PracticeListPage = () => {
       {!isLoadingExams && !!mockExams?.length && (
         <>
           <div className="practice-section-head">
-            <h2 className="practice-list-subheading-2">Đề Thi Thử</h2>
+            <h2 className="practice-list-subheading-2">
+              {tNow('learn.deThiThu')}
+            </h2>
             <button
               type="button"
               className="practice-link-btn"
               onClick={() => router.push('/dashboard/mock-exam/history')}>
-              Lịch sử thi thử →
+              {tNow('learn.lichSuThiThu')}
             </button>
           </div>
           <p className="practice-list-subheading">
-            Thi có tính giờ, mô phỏng đúng áp lực thời gian của đề MOS thật.
+            {tNow('learn.thiCoTinhGioMo')}
           </p>
           <div className="practice-task-grid" style={{ marginBottom: 24 }}>
             {mockExams.map(exam => (
               <PremiumGate
                 key={exam._id}
                 locked={!!exam.locked}
-                message="Đề thi thử này dành cho thành viên Premium. Gói miễn phí chỉ mở 1 đề.">
+                message={tNow('learn.deThiThuNayDanh')}>
                 <div className="practice-task-card">
                   <Tag
                     color={
@@ -253,22 +271,25 @@ const PracticeListPage = () => {
                   <h3 className="practice-task-title">{exam.title}</h3>
                   <div className="practice-mock-exam-meta">
                     <span>
-                      <ClockCircleOutlined /> {exam.durationMinutes} phút
+                      <ClockCircleOutlined /> {exam.durationMinutes}{' '}
+                      {tNow('learn.phut2')}
                     </span>
-                    <span>{exam.taskCount} bài</span>
+                    <span>
+                      {exam.taskCount} {tNow('learn.bai4')}
+                    </span>
                   </div>
                   <Popconfirm
-                    title="Bắt đầu đề thi thử?"
-                    description="Sẽ tính giờ ngay từ lúc này, không tạm dừng được. Tiếp tục?"
-                    okText="Bắt đầu"
-                    cancelText="Huỷ"
+                    title={tNow('learn.batDauDeThiThu')}
+                    description={tNow('learn.seTinhGioNgayTu')}
+                    okText={tNow('learn.batDau')}
+                    cancelText={tNow('learn.huy')}
                     onConfirm={() => handleStartExam(exam._id)}>
                     <Button
                       type="primary"
                       loading={startingExamId === exam._id}
                       disabled={!!startingExamId && startingExamId !== exam._id}
                       style={{ marginTop: 12 }}>
-                      Bắt đầu
+                      {tNow('learn.batDau')}
                     </Button>
                   </Popconfirm>
                 </div>
@@ -287,7 +308,7 @@ const PracticeListPage = () => {
       <Input
         allowClear
         prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
-        placeholder="Tìm bài tập theo tên..."
+        placeholder={tNow('learn.timBaiTapTheoTen')}
         value={keyword}
         onChange={e => setKeyword(e.target.value)}
         style={{ maxWidth: 360, marginBottom: 16 }}
@@ -299,8 +320,8 @@ const PracticeListPage = () => {
         <Empty
           description={
             keyword.trim()
-              ? `Không tìm thấy bài tập nào khớp "${keyword.trim()}"`
-              : 'Chưa có đề thực hành nào'
+              ? tNow('learn.khongTimThayBaiTap', { p0: keyword.trim() })
+              : tNow('learn.chuaCoDeThucHanh')
           }
         />
       ) : (
@@ -309,10 +330,11 @@ const PracticeListPage = () => {
             <>
               <div className="practice-list-toolbar">
                 <h2 className="practice-list-subheading-2">
-                  Tất cả bài tập ({allTasksFiltered.length})
+                  {tNow('learn.tatCaBaiTap')}
+                  {allTasksFiltered.length})
                 </h2>
                 <Select
-                  aria-label="Sắp xếp bài tập"
+                  aria-label={tNow('learn.sapXepBaiTap')}
                   value={sortKey}
                   onChange={setSortKey}
                   options={
@@ -340,9 +362,11 @@ const PracticeListPage = () => {
                           {task.subject}
                         </Tag>
                         <Tag color={DIFFICULTY_TAG_COLOR[difficulty]}>
-                          {difficulty}
+                          {tNow(DIFFICULTY_LABEL_KEY[difficulty])}
                         </Tag>
-                        {task.hasPassed && <Tag color="success">Đạt</Tag>}
+                        {task.hasPassed && (
+                          <Tag color="success">{tNow('learn.dat')}</Tag>
+                        )}
                         <span style={{ flex: 1 }} />
                         <BookmarkButton
                           itemType="practiceTask"

@@ -9,6 +9,7 @@ import { useResponsive } from '@/styles/responsive';
 import motion from '@/styles/motion';
 import styles from './styles';
 
+import { useT } from '@/i18n/LangProvider';
 type ContinuingCoursesProps = {
   courses: MyCourseItem[];
   loading: boolean;
@@ -26,6 +27,7 @@ const ContinuingCourses: React.FC<ContinuingCoursesProps> = ({
   formatRelativeTime,
 }) => {
   const router = useRouter();
+  const t = useT();
   const openCourse = (course: (typeof courses)[number]) =>
     router.push(
       `/dashboard/home/lesson/moduleDetail?lessonId=${course.lessonId}&subLessonId=${course.lastSubLessonId || 'first-lesson'}`,
@@ -73,10 +75,12 @@ const ContinuingCourses: React.FC<ContinuingCoursesProps> = ({
             {course.lessonName}
           </Text>
           <Text style={styles.time}>
-            Học cách đây {formatRelativeTime(course.lastStudiedAt)}
+            {t('home.studiedAgo', {
+              ago: formatRelativeTime(course.lastStudiedAt),
+            })}
           </Text>
           <Progress
-            aria-label={`Tiến độ ${course.lessonName}`}
+            aria-label={t('home.progressOf', { name: course.lessonName })}
             percent={Math.round(course.progress || 0)}
             size="small"
             status="active"

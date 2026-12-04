@@ -11,6 +11,7 @@ import { View } from 'react-native-web';
 import styles from './styles';
 import { StylesProps } from '@styles';
 
+import { tNow } from '@/i18n';
 interface ImageCropUploadProps {
   value?: string;
   containerStyle?: any;
@@ -89,7 +90,7 @@ const ImageCropUpload: React.FC<ImageCropUploadProps> = ({
           showUploadList={false} // Không hiển thị danh sách file upload
         >
           <Button type="text" icon={<UploadOutlined />}>
-            Tải lên hình ảnh
+            {tNow('ui.uploadImage')}
           </Button>
         </Upload>
       )}

@@ -11,6 +11,11 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     backgroundColor: '#f5f7fb',
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
   header: {
     height: 72,
     backgroundColor: '#fff',

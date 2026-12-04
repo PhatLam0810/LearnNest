@@ -13,6 +13,7 @@ import AppButton from '@components/AppButton';
 import { usePremium } from '@/modules/premium/usePremium';
 import { useExportMyProgressMutation } from '@/modules/premium/redux/RTKQuery';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 const scoreStyle = (score: number) => {
   if (score >= 8) return styles.scoreGood;
@@ -39,7 +40,7 @@ const ResultsPage: React.FC = () => {
     useExportMyProgressMutation();
   const handleExport = async () => {
     if (!isPremium) {
-      openUpgrade('Xuất báo cáo tiến độ dành cho thành viên Premium.');
+      openUpgrade(tNow('page.xuatBaoCaoTienDo'));
       return;
     }
     try {
@@ -48,7 +49,7 @@ const ResultsPage: React.FC = () => {
         'tien-do-hoc-tap.xlsx',
       );
     } catch {
-      messageApi.error('Xuất Excel thất bại, thử lại sau');
+      messageApi.error(tNow('page.xuatExcelThatBaiThu'));
     }
   };
 
@@ -75,7 +76,7 @@ const ResultsPage: React.FC = () => {
 
   const columns: TableProps<RecentTestResult>['columns'] = [
     {
-      title: 'Tên bài',
+      title: tNow('page.tenBai'),
       dataIndex: 'name',
       key: 'name',
       render: (_: unknown, r: RecentTestResult) => (
@@ -90,16 +91,16 @@ const ResultsPage: React.FC = () => {
                   : 'blue'
             }>
             {r.type === 'practice'
-              ? 'Bài tập'
+              ? tNow('page.baiTap')
               : r.type === 'mock_exam'
-                ? 'Thi thử'
-                : 'Trắc nghiệm'}
+                ? tNow('page.thiThu')
+                : tNow('page.tracNghiem')}
           </Tag>
         </View>
       ),
     },
     {
-      title: 'Điểm',
+      title: tNow('page.diem2'),
       dataIndex: 'score',
       key: 'score',
       width: 100,
@@ -110,16 +111,18 @@ const ResultsPage: React.FC = () => {
       ),
     },
     {
-      title: 'Trạng thái',
+      title: tNow('page.trangThai'),
       dataIndex: 'isPass',
       key: 'isPass',
       width: 130,
       render: (v: boolean) => (
-        <Tag color={v ? 'success' : 'error'}>{v ? 'Đạt' : 'Chưa đạt'}</Tag>
+        <Tag color={v ? 'success' : 'error'}>
+          {v ? tNow('page.dat') : tNow('page.chuaDat')}
+        </Tag>
       ),
     },
     {
-      title: 'Thời gian',
+      title: tNow('page.thoiGian'),
       dataIndex: 'createdAt',
       key: 'createdAt',
       width: 180,
@@ -129,16 +132,16 @@ const ResultsPage: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Toàn Bộ Lịch Sử Kiểm Tra</Text>
+      <Text style={styles.title}>{tNow('page.toanBoLichSuKiem')}</Text>
 
       <View style={styles.filterRow}>
         <AppButton loading={exporting} onClick={handleExport}>
-          {isPremium ? 'Xuất Excel' : 'Xuất Excel (Premium)'}
+          {isPremium ? tNow('page.xuatExcel') : tNow('page.xuatExcelPremium')}
         </AppButton>
         <Select
           allowClear
-          placeholder="Loại bài"
-          aria-label="Lọc theo loại bài"
+          placeholder={tNow('page.loaiBai')}
+          aria-label={tNow('page.locTheoLoaiBai')}
           style={{ width: 160 }}
           value={type}
           onChange={v => {
@@ -146,15 +149,15 @@ const ResultsPage: React.FC = () => {
             resetToFirstPage();
           }}
           options={[
-            { value: 'quiz', label: 'Trắc nghiệm' },
-            { value: 'practice', label: 'Bài tập' },
-            { value: 'mock_exam', label: 'Thi thử' },
+            { value: 'quiz', label: tNow('page.tracNghiem') },
+            { value: 'practice', label: tNow('page.baiTap') },
+            { value: 'mock_exam', label: tNow('page.thiThu') },
           ]}
         />
         <Select
           allowClear
-          placeholder="Trạng thái"
-          aria-label="Lọc theo trạng thái"
+          placeholder={tNow('page.trangThai')}
+          aria-label={tNow('page.locTheoTrangThai')}
           style={{ width: 160 }}
           value={isPass}
           onChange={v => {
@@ -162,15 +165,15 @@ const ResultsPage: React.FC = () => {
             resetToFirstPage();
           }}
           options={[
-            { value: true, label: 'Đạt' },
-            { value: false, label: 'Chưa đạt' },
+            { value: true, label: tNow('page.dat') },
+            { value: false, label: tNow('page.chuaDat') },
           ]}
         />
         <Select
           allowClear
           showSearch
-          placeholder="Khóa học"
-          aria-label="Lọc theo khóa học"
+          placeholder={tNow('page.khoaHoc')}
+          aria-label={tNow('page.locTheoKhoaHoc')}
           style={{ width: 240 }}
           value={lessonId}
           onChange={v => {
@@ -182,7 +185,7 @@ const ResultsPage: React.FC = () => {
             .filter(c => c && c.lessonId)
             .map(c => ({
               value: c.lessonId,
-              label: c.lessonName || 'Khóa học đang cập nhật...',
+              label: c.lessonName || tNow('page.khoaHocDangCapNhat'),
             }))}
         />
       </View>

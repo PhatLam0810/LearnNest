@@ -6,6 +6,7 @@ import { useAppPagination } from '@hooks';
 import { useSearchParams } from 'next/navigation';
 import styles from './styles';
 import { AppHeader } from '@components';
+import { tNow } from '@/i18n';
 interface ResultItem {
   _id: string;
   name: string;
@@ -32,13 +33,13 @@ const ResultTestHistoryPage = () => {
 
   const columns: TableProps<ResultItem>['columns'] = [
     {
-      title: 'Họ và tên',
+      title: tNow('misc.hoVaTen'),
       dataIndex: 'name',
       key: 'name',
       render: (_, r) => <Text style={{ fontSize: 14 }}>{r.userName}</Text>,
     },
     {
-      title: 'Số câu đúng',
+      title: tNow('misc.soCauDung'),
       key: 'correctCount',
       render: (_, r) => (
         <Text>
@@ -47,7 +48,7 @@ const ResultTestHistoryPage = () => {
       ),
     },
     {
-      title: 'Điểm',
+      title: tNow('misc.diem'),
       dataIndex: 'score',
       key: 'score',
       render: (_, r) => (
@@ -57,7 +58,7 @@ const ResultTestHistoryPage = () => {
       ),
     },
     {
-      title: 'Kết quả',
+      title: tNow('misc.ketQua'),
       key: 'result',
       render: (_, r) => (
         <Text style={{ color: r.isPass ? '#47B881' : '#f95f5b' }}>
@@ -66,7 +67,7 @@ const ResultTestHistoryPage = () => {
       ),
     },
     {
-      title: 'Ngày làm',
+      title: tNow('misc.ngayLam'),
       key: 'createdAt',
       render: (_, r) => (
         <Text>{dayjs(r.createdAt).format('HH:mm DD/MM/YYYY')}</Text>
@@ -90,7 +91,7 @@ const ResultTestHistoryPage = () => {
           marginBottom: 16,
         }}>
         <Search
-          placeholder="Tìm kiếm theo tên người dùng"
+          placeholder={tNow('misc.timKiemTheoTenNguoi')}
           onSearch={search}
           style={{ width: '50%' }}
         />

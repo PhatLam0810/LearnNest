@@ -3,19 +3,45 @@ import React from 'react';
 import Link from 'next/link';
 import { Text, View } from 'react-native-web';
 import { useAppSelector } from '@redux';
+import { useLang } from '@/i18n/LangProvider';
+import LangToggle from '@components/LangToggle';
 import styles from './styles';
 
 type LegalPageProps = {
   title: string;
+  titleEn: string;
   updatedAt: string;
+  // children: bản tiếng Việt (bản gốc có giá trị); en: bản dịch tham khảo
   children: React.ReactNode;
+  en: React.ReactNode;
+};
+
+const TEXT = {
+  vi: {
+    home: 'Về trang chủ',
+    updated: 'Cập nhật lần cuối:',
+    footer:
+      'Trung Tâm Tin Học - Đại Học Văn Hiến · info@vhu.edu.vn · Hotline 18001568',
+    note: '',
+  },
+  en: {
+    home: 'Back to home',
+    updated: 'Last updated:',
+    footer:
+      'IT Center - Van Hien University · info@vhu.edu.vn · Hotline 18001568',
+    note: 'This English translation is provided for reference. If it differs from the Vietnamese version, the Vietnamese version prevails.',
+  },
 };
 
 const LegalPage: React.FC<LegalPageProps> = ({
   title,
+  titleEn,
   updatedAt,
   children,
+  en,
 }) => {
+  const { lang } = useLang();
+  const tx = TEXT[lang];
   // Trang này mở ở tab mới (target="_blank") từ trang đã đăng nhập - "về
   // trang chủ" phải về dashboard, không phải trang "/" công khai (sẽ bắt
   // đăng nhập lại).
@@ -28,26 +54,29 @@ const LegalPage: React.FC<LegalPageProps> = ({
         <Link href={homeHref} style={styles.logoLink}>
           <Text style={styles.logoText}>LearnNest</Text>
         </Link>
-        <Link href={homeHref} style={styles.homeLink}>
-          <Text style={styles.homeLinkText}>Về trang chủ</Text>
-        </Link>
+        <View style={styles.headerActions}>
+          <Link href={homeHref} style={styles.homeLink}>
+            <Text style={styles.homeLinkText}>{tx.home}</Text>
+          </Link>
+          <LangToggle />
+        </View>
       </View>
 
       <View style={styles.body}>
         <View style={styles.container}>
           <Text role="heading" aria-level={1} style={styles.h1}>
-            {title}
+            {lang === 'vi' ? title : titleEn}
           </Text>
-          <Text style={styles.updatedAt}>Cập nhật lần cuối: {updatedAt}</Text>
-          <View style={styles.content}>{children}</View>
+          <Text style={styles.updatedAt}>
+            {tx.updated} {updatedAt}
+          </Text>
+          {tx.note ? <Text style={styles.updatedAt}>{tx.note}</Text> : null}
+          <View style={styles.content}>{lang === 'vi' ? children : en}</View>
         </View>
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.footerText}>
-          Trung Tâm Tin Học - Đại Học Văn Hiến · info@vhu.edu.vn · Hotline
-          18001568
-        </Text>
+        <Text style={styles.footerText}>{tx.footer}</Text>
       </View>
     </View>
   );

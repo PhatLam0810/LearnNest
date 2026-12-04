@@ -15,20 +15,29 @@ import {
 import PremiumGate from '@components/PremiumGate';
 import PracticeListPage from '../PracticeListPage';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 const quizMeta = (q: PlayQuizSummary) => {
   const left = q.maxAttempts ? q.maxAttempts - q.attemptsUsed : null;
   return {
     exhausted: left !== null && left <= 0,
-    text: `${q.questionCount} câu · đạt từ ${q.passThresholdPercent}%${left !== null ? ` · còn ${Math.max(left, 0)} lượt` : ''}`,
+    text: tNow('learn.cauDatTu2', {
+      p0: q.questionCount,
+      p1: q.passThresholdPercent,
+      p2: left !== null ? tNow('learn.conLuot', { p0: Math.max(left, 0) }) : '',
+    }),
   };
 };
 
 const StatusTag: React.FC<{ q: PlayQuizSummary }> = ({ q }) =>
   q.passed ? (
-    <Tag color="success">Đạt {q.bestPercent}%</Tag>
+    <Tag color="success">
+      {tNow('learn.dat')} {q.bestPercent}%
+    </Tag>
   ) : q.bestPercent !== null ? (
-    <Tag color="orange">Cao nhất {q.bestPercent}%</Tag>
+    <Tag color="orange">
+      {tNow('learn.caoNhat')} {q.bestPercent}%
+    </Tag>
   ) : null;
 
 // Mục trắc nghiệm (AI, Tiếng Anh...) dùng cùng bố cục với Thực Hành MOS:
@@ -56,27 +65,29 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
 
   return (
     <div className="practice-list-page">
-      <h1 className="practice-list-heading">Thực Hành {label}</h1>
+      <h1 className="practice-list-heading">
+        {tNow('learn.thucHanh')} {label}
+      </h1>
       <p className="practice-list-subheading">
-        Làm bài trắc nghiệm {label} — nộp bài để xem điểm, đáp án đúng và giải
-        thích. Bạn có thể làm lại để cải thiện điểm.
+        {tNow('learn.lamBaiTracNghiem')} {label} {tNow('learn.nopBaiDeXemDiem')}
       </p>
 
       {isFetching && !data ? (
         <Skeleton active paragraph={{ rows: 4 }} />
       ) : isError ? (
         <p className="practice-list-subheading">
-          Không tải được danh sách bài tập.
+          {tNow('learn.khongTaiDuocDanhSach')}
         </p>
       ) : (
         <>
           {!!retry.length && (
             <div className="practice-retry-card">
               <h2 className="practice-retry-title">
-                Cần làm lại ({retry.length})
+                {tNow('learn.canLamLai')}
+                {retry.length})
               </h2>
               <p className="practice-retry-desc">
-                Những bài bạn đã làm nhưng chưa đạt — làm lại để cải thiện điểm.
+                {tNow('learn.nhungBaiBanDaLam')}
               </p>
               <div className="practice-retry-list">
                 {retry.map(q => (
@@ -87,11 +98,12 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
                     <Tag color="blue">{label}</Tag>
                     <span className="practice-retry-row-title">{q.title}</span>
                     {q.timeLimitMinutes ? (
-                      <Tag color="purple">Đề thi thử</Tag>
+                      <Tag color="purple">{tNow('learn.deThiThu2')}</Tag>
                     ) : null}
                     <span className="practice-retry-row-meta">
-                      Cao nhất {q.bestPercent ?? 0}% · cần{' '}
-                      {q.passThresholdPercent}% · {q.attemptsUsed} lần thử
+                      {tNow('learn.caoNhat')} {q.bestPercent ?? 0}
+                      {tNow('learn.can')} {q.passThresholdPercent}% ·{' '}
+                      {q.attemptsUsed} {tNow('learn.lanThu')}
                     </span>
                   </div>
                 ))}
@@ -102,10 +114,12 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
           {!!exams.length && (
             <>
               <div className="practice-section-head">
-                <h2 className="practice-list-subheading-2">Đề Thi Thử</h2>
+                <h2 className="practice-list-subheading-2">
+                  {tNow('learn.deThiThu')}
+                </h2>
               </div>
               <p className="practice-list-subheading">
-                Thi có tính giờ, hết giờ tự nộp bài.
+                {tNow('learn.thiCoTinhGioHet')}
               </p>
               <div className="practice-task-grid" style={{ marginBottom: 24 }}>
                 {exams.map(q => {
@@ -114,7 +128,7 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
                     <PremiumGate
                       key={q._id}
                       locked={!!q.locked}
-                      message="Đề thi thử này dành cho thành viên Premium.">
+                      message={tNow('learn.deThiThuNayDanh2')}>
                       <div className="practice-task-card">
                         <div className="practice-task-card-topbar">
                           <Tag color="blue">{label}</Tag>
@@ -123,22 +137,25 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
                         <h3 className="practice-task-title">{q.title}</h3>
                         <div className="practice-mock-exam-meta">
                           <span>
-                            <ClockCircleOutlined /> {q.timeLimitMinutes} phút
+                            <ClockCircleOutlined /> {q.timeLimitMinutes}{' '}
+                            {tNow('learn.phut2')}
                           </span>
                           <span>{m.text}</span>
                         </div>
                         <Popconfirm
-                          title="Bắt đầu đề thi thử?"
-                          description="Đồng hồ bắt đầu chạy khi bạn vào làm bài (đề nhiều Part: sau khi chọn phần thi), hết giờ tự nộp. Tiếp tục?"
-                          okText="Bắt đầu"
-                          cancelText="Huỷ"
+                          title={tNow('learn.batDauDeThiThu')}
+                          description={tNow('learn.dongHoBatDauChay')}
+                          okText={tNow('learn.batDau')}
+                          cancelText={tNow('learn.huy')}
                           disabled={m.exhausted}
                           onConfirm={() => open(q._id)}>
                           <Button
                             type="primary"
                             disabled={m.exhausted}
                             style={{ marginTop: 12 }}>
-                            {m.exhausted ? 'Hết lượt' : 'Bắt đầu'}
+                            {m.exhausted
+                              ? tNow('learn.hetLuot')
+                              : tNow('learn.batDau')}
                           </Button>
                         </Popconfirm>
                       </div>
@@ -152,8 +169,8 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
           <Input
             allowClear
             prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
-            placeholder="Tìm bài tập theo tên..."
-            aria-label="Tìm bài tập theo tên"
+            placeholder={tNow('learn.timBaiTapTheoTen')}
+            aria-label={tNow('learn.timBaiTapTheoTen2')}
             value={keyword}
             onChange={e => setKeyword(e.target.value)}
             style={{ maxWidth: 360, marginBottom: 16 }}
@@ -162,15 +179,16 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
             <Empty
               description={
                 kw
-                  ? `Không tìm thấy bài tập nào khớp "${keyword.trim()}"`
-                  : `Chưa có bài trắc nghiệm ${label} nào, quay lại sau nhé.`
+                  ? tNow('learn.khongTimThayBaiTap', { p0: keyword.trim() })
+                  : tNow('learn.chuaCoBaiTracNghiem', { p0: label })
               }
             />
           ) : (
             <>
               <div className="practice-list-toolbar">
                 <h2 className="practice-list-subheading-2">
-                  Tất cả bài tập ({practice.length})
+                  {tNow('learn.tatCaBaiTap')}
+                  {practice.length})
                 </h2>
               </div>
               <div className="practice-task-grid">
@@ -198,10 +216,10 @@ const SubjectQuizzes: React.FC<{ subject: string; label: string }> = ({
                         style={{ marginTop: 12 }}
                         onClick={() => open(q._id)}>
                         {m.exhausted
-                          ? 'Hết lượt'
+                          ? tNow('learn.hetLuot')
                           : q.attemptsUsed
-                            ? 'Làm lại'
-                            : 'Làm bài'}
+                            ? tNow('learn.lamLai')
+                            : tNow('learn.lamBai')}
                       </Button>
                     </div>
                   );
@@ -235,13 +253,13 @@ const PracticeHubPage: React.FC = () => {
     <View>
       <View style={styles.bar}>
         <Text role="heading" aria-level={1} style={styles.title}>
-          Luyện tập
+          {tNow('learn.luyenTap')}
         </Text>
         <View
           style={styles.tabs}
           {...({
             role: 'tablist',
-            'aria-label': 'Chọn mục luyện tập',
+            'aria-label': tNow('learn.chonMucLuyenTap'),
           } as object)}>
           {tabs.map(t => {
             const selected = t.key === active.key;

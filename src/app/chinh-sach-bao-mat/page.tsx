@@ -6,9 +6,150 @@ export const metadata = {
     'Chính sách bảo vệ dữ liệu cá nhân của LearnNest: dữ liệu thu thập, mục đích, bên thứ ba nhận dữ liệu, quyền của bạn và cách liên hệ.',
 };
 
+// Bản dịch tiếng Anh để tham khảo; bản tiếng Việt bên dưới là bản gốc.
+const EN = (
+  <>
+    <Section heading="1. Data we collect">
+      <P>
+        When you create an account and use LearnNest, we collect: full name,
+        email, student ID, password (hashed - we never store passwords in plain
+        text) and your avatar (if you upload one).
+      </P>
+      <P>
+        While you study: lesson viewing history, quiz scores, submitted practice
+        tasks, notes and bookmarks you create, and messages you send to the AI
+        Advisor / AI Chatbox.
+      </P>
+      <P>
+        When you buy Premium: the payer&apos;s name, amount, order code and
+        transaction time. We <strong>do not</strong> collect or store your card
+        number, banking password or any banking login details - the transfer
+        happens directly in your banking app, and LearnNest only receives the
+        transaction result (whether it happened and whether the amount is right)
+        through the intermediary partner SePay.
+      </P>
+    </Section>
+
+    <Section heading="2. Purposes of use">
+      <Li>Create and maintain your account and authenticate sign-in.</Li>
+      <Li>
+        Run the learning features: track progress, grade work, suggest an AI
+        study roadmap.
+      </Li>
+      <Li>Process Premium orders and confirm payments.</Li>
+      <Li>
+        Send transactional emails (purchase confirmation, plan expiry reminders,
+        verification OTPs) and in-app notifications.
+      </Li>
+      <Li>Provide technical support when you contact us or send feedback.</Li>
+      <Li>
+        Statistics and service improvement (data is aggregated and not
+        personally identifiable in reports).
+      </Li>
+    </Section>
+
+    <Section heading="3. Sensitive data">
+      <P>
+        What you type into the AI Advisor / AI Chatbox may contain personal
+        information you choose to share during the conversation. We treat this
+        as data requiring careful handling: it is used only to answer your
+        question, never for advertising, and never sold or shared with third
+        parties other than being sent to the AI model provider (Section 4) to
+        generate the answer.
+      </P>
+    </Section>
+
+    <Section heading="4. Third parties receiving data (including transfers abroad)">
+      <P>
+        We share data with some partners to run the service, limited to what
+        each purpose needs:
+      </P>
+      <Li>
+        <strong>Google (Gemini AI)</strong> - receives your messages when you
+        use the AI Advisor / AI Chatbox, to generate answers. Google&apos;s
+        servers are located outside Vietnam.
+      </Li>
+      <Li>
+        <strong>SePay</strong> - bank transaction reconciliation partner that
+        confirms you transferred the right amount/reference for a Premium order.
+      </Li>
+      <Li>
+        <strong>Brevo</strong> - transactional email platform (purchase
+        confirmation, OTPs, plan expiry reminders).
+      </Li>
+      <Li>
+        <strong>Server infrastructure and storage providers</strong> that run
+        our website and database.
+      </Li>
+      <P>We never sell your personal data to anyone, in any form.</P>
+    </Section>
+
+    <Section heading="5. Retention period">
+      <P>
+        Account data and study history are kept for as long as you use the
+        service. If you ask us to delete your account, we delete or anonymise
+        your personal data within the time limits in Section 7, except data the
+        law requires us to keep longer (for example payment transaction
+        records).
+      </P>
+    </Section>
+
+    <Section heading="6. Your consent">
+      <P>
+        By creating an account, you agree that LearnNest collects and processes
+        data under this policy to provide the service you request. Consent to
+        use the AI Advisor / AI Chatbox is separate - you can use every other
+        LearnNest learning feature without using the AI.
+      </P>
+      <P>
+        You may withdraw consent at any time by contacting us as in Section 9;
+        withdrawing does not affect the lawfulness of processing carried out
+        before.
+      </P>
+    </Section>
+
+    <Section heading="7. Your rights">
+      <P>
+        Under the Personal Data Protection Law, you have the right to know,
+        access, correct, delete, restrict or object to the processing of your
+        personal data, and the right to complain. Contact us as in Section 9 to
+        exercise these rights; we commit to:
+      </P>
+      <Li>Confirm receipt of your request: within 2 working days.</Li>
+      <Li>View / correct / provide your data: within 10 days.</Li>
+      <Li>
+        Withdraw consent, restrict or object to processing: within 15 days.
+      </Li>
+      <Li>Delete data: within 20 days.</Li>
+    </Section>
+
+    <Section heading="8. Security">
+      <P>
+        Passwords are one-way hashed; no one at LearnNest (including
+        administrators) can see your original password. The connection between
+        your browser and our servers is encrypted (HTTPS). We restrict internal
+        data access by role, so only the staff who need it can access user
+        information to do their work.
+      </P>
+    </Section>
+
+    <Section heading="9. Contact">
+      <P>
+        For any question or request about your personal data, please contact the
+        IT Center - Van Hien University at <strong>info@vhu.edu.vn</strong> or
+        hotline <strong>18001568</strong>.
+      </P>
+    </Section>
+  </>
+);
+
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPage title="Chính sách bảo vệ dữ liệu cá nhân" updatedAt="03/11/2026">
+    <LegalPage
+      title="Chính sách bảo vệ dữ liệu cá nhân"
+      updatedAt="03/11/2026"
+      titleEn="Personal Data Protection Policy"
+      en={EN}>
       <Section heading="1. Dữ liệu chúng tôi thu thập">
         <P>
           Khi bạn tạo tài khoản và sử dụng LearnNest, chúng tôi thu thập: họ

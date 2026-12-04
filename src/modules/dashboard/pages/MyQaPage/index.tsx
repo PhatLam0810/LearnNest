@@ -4,13 +4,12 @@ import { useRouter } from 'next/navigation';
 import { Empty, Spin, Tag } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import 'dayjs/locale/vi';
 import { messageApi } from '@hooks';
 import { useGetMyQuestionsQuery } from '~mdDashboard/redux';
 import './styles.scss';
+import { tNow } from '@/i18n';
 
 dayjs.extend(relativeTime);
-dayjs.locale('vi');
 
 const MyQaPage: React.FC = () => {
   const router = useRouter();
@@ -18,7 +17,7 @@ const MyQaPage: React.FC = () => {
 
   const open = (link: string) => {
     if (link) router.push(link);
-    else messageApi.info('Không xác định được vị trí câu hỏi này.');
+    else messageApi.info(tNow('misc.khongXacDinhDuocVi'));
   };
 
   if (isFetching && !data) {
@@ -33,13 +32,11 @@ const MyQaPage: React.FC = () => {
 
   return (
     <div className="my-qa-page">
-      <h1 className="my-qa-heading">Hỏi đáp của tôi</h1>
-      <p className="my-qa-sub">
-        Các câu hỏi bạn đã đặt trong bài học, bài thực hành và đề thi thử.
-      </p>
+      <h1 className="my-qa-heading">{tNow('misc.hoiDapCuaToi')}</h1>
+      <p className="my-qa-sub">{tNow('misc.cacCauHoiBanDa')}</p>
 
       {items.length === 0 ? (
-        <Empty description="Bạn chưa đặt câu hỏi nào." />
+        <Empty description={tNow('misc.banChuaDatCauHoi')} />
       ) : (
         <div className="my-qa-list">
           {items.map(q => (
@@ -51,9 +48,9 @@ const MyQaPage: React.FC = () => {
               onClick={() => open(q.link)}>
               <div className="my-qa-item-head">
                 {q.isAnswered ? (
-                  <Tag color="success">Đã trả lời</Tag>
+                  <Tag color="success">{tNow('misc.daTraLoi')}</Tag>
                 ) : (
-                  <Tag color="warning">Chờ trả lời</Tag>
+                  <Tag color="warning">{tNow('misc.choTraLoi')}</Tag>
                 )}
                 {q.contextTitle && (
                   <span className="my-qa-context">{q.contextTitle}</span>
@@ -66,7 +63,7 @@ const MyQaPage: React.FC = () => {
               {q.replyCount > 0 && (
                 <div className="my-qa-reply">
                   <span className="my-qa-reply-count">
-                    {q.replyCount} trả lời
+                    {q.replyCount} {tNow('misc.traLoi')}
                   </span>
                   {q.latestReplyPreview && (
                     <span className="my-qa-reply-preview">

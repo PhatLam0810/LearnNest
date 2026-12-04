@@ -1,4 +1,5 @@
 'use client';
+import { tNow } from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -98,7 +99,7 @@ export function useExamExitGuard(
         navItem &&
         !navItem.closest('.ant-modal-root, .ant-dropdown-trigger') &&
         !navItem.matches(
-          '[aria-haspopup], .ant-dropdown-trigger, [aria-label="Mở menu điều hướng"]',
+          `[aria-haspopup], .ant-dropdown-trigger, [aria-label="${tNow('shell.openNav')}"]`,
         )
       ) {
         e.preventDefault();

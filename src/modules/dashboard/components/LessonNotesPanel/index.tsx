@@ -17,6 +17,7 @@ import {
 import type { LessonNote } from '~mdDashboard/redux/RTKQuery/types';
 import { formatVideoTimestamp } from '@/utils/time';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 interface LessonNotesPanelProps {
   subLessonId: string;
@@ -84,7 +85,7 @@ const LessonNotesPanel: React.FC<LessonNotesPanelProps> = ({
       setPinnedSec(null);
       setLastSavedAt(new Date());
     } catch {
-      messageApi.error('Không lưu được ghi chú');
+      messageApi.error(tNow('study.khongLuuDuocGhiChu'));
     }
   };
 
@@ -112,7 +113,7 @@ const LessonNotesPanel: React.FC<LessonNotesPanelProps> = ({
       if (closeEditor) setEditingId(null);
     } catch {
       lastSentRef.current = null;
-      messageApi.error('Không sửa được ghi chú');
+      messageApi.error(tNow('study.khongSuaDuocGhiChu'));
     }
   };
 
@@ -134,7 +135,7 @@ const LessonNotesPanel: React.FC<LessonNotesPanelProps> = ({
       await deleteNote({ id, subLessonId }).unwrap();
       setLastSavedAt(new Date());
     } catch {
-      messageApi.error('Không xoá được ghi chú');
+      messageApi.error(tNow('study.khongXoaDuocGhiChu'));
     }
   };
 
@@ -146,7 +147,7 @@ const LessonNotesPanel: React.FC<LessonNotesPanelProps> = ({
           onChange={e => setText(e.target.value)}
           autoSize={{ minRows: 2, maxRows: 6 }}
           maxLength={2000}
-          placeholder="Ghi lại ý chính, chỗ chưa hiểu, mẹo làm bài..."
+          placeholder={tNow('study.ghiLaiYChinhCho')}
         />
         <div style={styles.composerFooter}>
           {isVideo && (
@@ -155,13 +156,13 @@ const LessonNotesPanel: React.FC<LessonNotesPanelProps> = ({
               icon={<ClockCircleOutlined />}
               onClick={handleCaptureTime}>
               {pinnedSec === null
-                ? 'Gắn mốc thời gian đang xem'
-                : `Mốc: ${formatVideoTimestamp(pinnedSec)}`}
+                ? tNow('study.ganMocThoiGianDang')
+                : tNow('study.moc', { p0: formatVideoTimestamp(pinnedSec) })}
             </Button>
           )}
           {pinnedSec !== null && (
             <Button size="small" type="text" onClick={() => setPinnedSec(null)}>
-              Bỏ mốc
+              {tNow('study.boMoc')}
             </Button>
           )}
           <div style={{ flex: 1 }} />
@@ -171,7 +172,7 @@ const LessonNotesPanel: React.FC<LessonNotesPanelProps> = ({
             loading={creating}
             disabled={!text.trim()}
             onClick={handleCreate}>
-            Lưu ghi chú
+            {tNow('study.luuGhiChu')}
           </Button>
         </div>
       </div>
@@ -179,8 +180,10 @@ const LessonNotesPanel: React.FC<LessonNotesPanelProps> = ({
       {(updating || lastSavedAt) && (
         <div style={styles.savedAt} role="status">
           {updating
-            ? 'Đang lưu...'
-            : `Đã lưu lúc ${dayjs(lastSavedAt).format('HH:mm')}`}
+            ? tNow('study.dangLuu')
+            : tNow('study.daLuuLuc', {
+                p0: dayjs(lastSavedAt).format('HH:mm'),
+              })}
         </div>
       )}
 
@@ -189,7 +192,7 @@ const LessonNotesPanel: React.FC<LessonNotesPanelProps> = ({
           <Spin size="small" />
         </div>
       ) : sorted.length === 0 ? (
-        <div style={styles.empty}>Chưa có ghi chú nào cho bài học này.</div>
+        <div style={styles.empty}>{tNow('study.chuaCoGhiChuNao')}</div>
       ) : (
         <div style={styles.list}>
           {sorted.map(note => (
@@ -209,7 +212,7 @@ const LessonNotesPanel: React.FC<LessonNotesPanelProps> = ({
                   <>
                     <button
                       type="button"
-                      aria-label="Sửa ghi chú"
+                      aria-label={tNow('study.suaGhiChu')}
                       style={styles.actionBtn}
                       onClick={() => {
                         // Đang sửa ghi chú khác: lưu nốt phần chưa lưu trước
@@ -224,13 +227,13 @@ const LessonNotesPanel: React.FC<LessonNotesPanelProps> = ({
                       <EditOutlined />
                     </button>
                     <Popconfirm
-                      title="Xoá ghi chú này?"
-                      okText="Xoá"
-                      cancelText="Huỷ"
+                      title={tNow('study.xoaGhiChuNay')}
+                      okText={tNow('study.xoa')}
+                      cancelText={tNow('study.huy')}
                       onConfirm={() => handleDelete(note._id)}>
                       <button
                         type="button"
-                        aria-label="Xóa ghi chú"
+                        aria-label={tNow('study.xoaGhiChu')}
                         style={{
                           ...styles.actionBtn,
                           ...styles.actionBtnDanger,

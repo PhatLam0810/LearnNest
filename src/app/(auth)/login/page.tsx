@@ -21,12 +21,14 @@ import { useResponsive } from '@/styles/responsive';
 import typography from '@/styles/typography';
 import { messageApi } from '@hooks';
 
+import { useT } from '@/i18n/LangProvider';
 type FieldType = {
   email: string;
   password: string;
 };
 
 const LoginPage = () => {
+  const t = useT();
   const router = useRouter();
   const [form] = Form.useForm<FieldType>();
   const dispatch = useAppDispatch();
@@ -98,10 +100,7 @@ const LoginPage = () => {
               style={styles.heroLogo}
             />
             <Text style={styles.heroTitle}>LearnNest</Text>
-            <Text style={styles.heroSlogan}>
-              Học thông minh hơn, tiến bộ nhanh hơn — Cá nhân hóa hành trình học
-              tập của bạn.
-            </Text>
+            <Text style={styles.heroSlogan}>{t('auth.loginSlogan')}</Text>
           </View>
         )}
         <Card
@@ -110,16 +109,14 @@ const LoginPage = () => {
           styles={{ body: { padding: isMobile ? 10 : 16 } }}>
           <View style={styles.formWrapper}>
             <Link href="/" className="auth-back-btn">
-              <ArrowLeftOutlined /> Trang chủ
+              <ArrowLeftOutlined /> {t('auth.home')}
             </Link>
             <View style={styles.subContainer}>
               <Text
                 style={isMobile ? typography.titleMMobile : typography.titleM}>
-                Đăng nhập
+                {t('auth.login')}
               </Text>
-              <Text style={styles.subDescription}>
-                Đăng nhập vào tài khoản của bạn — truy cập toàn bộ bài học ngay.
-              </Text>
+              <Text style={styles.subDescription}>{t('auth.loginSub')}</Text>
             </View>
             <View>
               <Form<FieldType>
@@ -129,14 +126,11 @@ const LoginPage = () => {
                   try {
                     const res = await login(data).unwrap();
                     messageApi?.destroy();
-                    messageApi.success('Đăng nhập thành công!');
+                    messageApi.success(t('auth.loginOk'));
                     dispatch(authAction.setTokenInfo(res));
                   } catch (err: any) {
                     messageApi?.destroy();
-                    messageApi.error(
-                      err?.data?.message ||
-                        'Tài khoản hoặc mật khẩu không chính xác.',
-                    );
+                    messageApi.error(err?.data?.message || t('auth.loginFail'));
                   }
                 }}
                 autoComplete="off"
@@ -160,29 +154,32 @@ const LoginPage = () => {
                   name={'email'}
                   labelCol={{ span: 24 }} // Đặt label chiếm toàn bộ hàng
                   style={{ width: '100%', marginBottom: 16 }} // Đảm bảo Form.Item full width
-                  rules={[{ required: true, message: 'Vui lòng nhập email' }]}>
+                  rules={[
+                    { required: true, message: t('auth.emailRequired') },
+                  ]}>
                   <AppInput
                     prefix={<MailOutlined style={{ color: '#6b7280' }} />}
-                    placeholder="Nhập email của bạn"
+                    placeholder={t('auth.emailPlaceholder')}
                     style={{ width: '100%' }}
                   />
                 </Form.Item>
                 <Form.Item<FieldType>
                   label={
                     <Text style={styles.labelText}>
-                      <Text style={{ color: 'red' }}>*</Text> Mật khẩu
+                      <Text style={{ color: 'red' }}>*</Text>{' '}
+                      {t('auth.password')}
                     </Text>
                   }
                   name={'password'}
                   labelCol={{ span: 24 }}
                   style={{ width: '100%', marginBottom: 16 }}
                   rules={[
-                    { required: true, message: 'Vui lòng nhập mật khẩu' },
+                    { required: true, message: t('auth.passwordRequired') },
                   ]}>
                   <AppInput
                     type="Password"
                     prefix={<LockOutlined style={{ color: '#6b7280' }} />}
-                    placeholder="Nhập mật khẩu của bạn"
+                    placeholder={t('auth.passwordPlaceholder')}
                     style={{ width: '100%' }}
                   />
                 </Form.Item>
@@ -190,7 +187,7 @@ const LoginPage = () => {
                   <Text
                     style={styles.forgotTitle}
                     onPress={() => router.push('/forgotPassword')}>
-                    Quên mật khẩu?
+                    {t('auth.forgotLink')}
                   </Text>
                 </View>
                 <View style={styles.consentRow}>
@@ -198,13 +195,13 @@ const LoginPage = () => {
                     checked={agreedToTerms}
                     onChange={e => setAgreedToTerms(e.target.checked)}>
                     <Text style={styles.consentText}>
-                      Tôi đã đọc và đồng ý với{' '}
+                      {t('auth.agreePrefix')}{' '}
                       <a
                         href="/dieu-khoan-su-dung"
                         target="_blank"
                         rel="noopener noreferrer"
                         style={styles.consentLink}>
-                        Điều khoản sử dụng
+                        {t('shell.terms')}
                       </a>
                       ,{' '}
                       <a
@@ -212,15 +209,15 @@ const LoginPage = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         style={styles.consentLink}>
-                        Chính sách bảo vệ dữ liệu cá nhân
+                        {t('shell.privacy')}
                       </a>{' '}
-                      và{' '}
+                      {t('auth.and')}{' '}
                       <a
                         href="/chinh-sach-doi-tra"
                         target="_blank"
                         rel="noopener noreferrer"
                         style={styles.consentLink}>
-                        Chính sách đổi trả / hoàn tiền
+                        {t('shell.refund')}
                       </a>
                     </Text>
                   </Checkbox>
@@ -234,7 +231,7 @@ const LoginPage = () => {
                     return (
                       <AppButton
                         type="primary"
-                        aria-label="Đăng nhập vào tài khoản của bạn"
+                        aria-label={t('auth.loginAria')}
                         style={{
                           ...styles.primaryButton,
                           ...(isFormIncomplete || isLoginLoading
@@ -244,26 +241,26 @@ const LoginPage = () => {
                         disabled={isFormIncomplete || isLoginLoading}
                         loading={isLoginLoading}
                         htmlType="submit">
-                        Đăng nhập
+                        {t('auth.login')}
                       </AppButton>
                     );
                   }}
                 </Form.Item>
 
                 <AppButton
-                  aria-label="Đăng nhập bằng Google"
+                  aria-label={t('auth.google')}
                   onClick={handleLoginOauth}
                   disabled={isGoogleLoading || isLoginLoading || !agreedToTerms}
                   loading={isGoogleLoading}
                   style={styles.googleButton}>
                   <Icon name="google" />
-                  Đăng nhập bằng Google
+                  {t('auth.google')}
                 </AppButton>
               </Form>
             </View>
             <View style={styles.footer}>
-              <Text>Chưa có tài khoản? </Text>
-              <Link href={`/signup`}>Đăng ký</Link>
+              <Text>{t('auth.noAccount')}</Text>
+              <Link href={`/signup`}>{t('auth.signup')}</Link>
             </View>
           </View>
         </Card>

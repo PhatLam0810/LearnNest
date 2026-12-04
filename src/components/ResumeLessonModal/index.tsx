@@ -7,6 +7,7 @@ import {
 } from '@components/AppIcon';
 import './styles.scss';
 
+import { tNow } from '@/i18n';
 const ResumeLessonModal = ({ open, resumeInfo, onRestart, onResume }) => {
   return (
     <Modal
@@ -18,7 +19,7 @@ const ResumeLessonModal = ({ open, resumeInfo, onRestart, onResume }) => {
       title={
         <div className="resume-modal-title">
           <InfoCircleOutlined />
-          <span>Tiếp tục bài học?</span>
+          <span>{tNow('ui.resumeTitle')}</span>
         </div>
       }
       footer={
@@ -27,25 +28,28 @@ const ResumeLessonModal = ({ open, resumeInfo, onRestart, onResume }) => {
             icon={<ReloadOutlined />}
             className="resume-modal-btn"
             onClick={onRestart}>
-            Xem lại từ đầu
+            {tNow('ui.restart')}
           </Button>
           <Button
             type="primary"
             icon={<PlayCircleOutlined />}
             className="resume-modal-btn"
             onClick={onResume}>
-            Tiếp tục xem
+            {tNow('ui.resume')}
           </Button>
         </div>
       }>
       {resumeInfo && (
         <div className="resume-modal-body">
-          Bạn đã dừng lại ở:{' '}
+          {tNow('ui.stoppedAt')}{' '}
           <span className="resume-modal-time-tag">
             <PlayCircleOutlined />
             {Math.floor(resumeInfo.lastPosition / 60) > 0
-              ? `${Math.floor(resumeInfo.lastPosition / 60)} phút ${Math.floor(resumeInfo.lastPosition % 60)} giây`
-              : `${Math.floor(resumeInfo.lastPosition % 60)} giây`}
+              ? tNow('ui.minSec', {
+                  m: Math.floor(resumeInfo.lastPosition / 60),
+                  s: Math.floor(resumeInfo.lastPosition % 60),
+                })
+              : tNow('ui.sec', { s: Math.floor(resumeInfo.lastPosition % 60) })}
           </span>
         </div>
       )}

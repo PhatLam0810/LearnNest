@@ -1,6 +1,7 @@
 'use client';
 import * as Sentry from '@sentry/nextjs';
 import { useEffect } from 'react';
+import { tNow } from '@/i18n';
 
 // Thay cả root layout khi nó lỗi nên không dùng được provider/CSS của app -
 // giữ giao diện tối giản, chỉ báo lỗi về Sentry và cho phép tải lại.
@@ -27,9 +28,9 @@ export default function GlobalError({
           fontFamily: 'system-ui, sans-serif',
           color: '#111827',
         }}>
-        <h1 style={{ fontSize: 20, margin: 0 }}>Đã có lỗi xảy ra</h1>
+        <h1 style={{ fontSize: 20, margin: 0 }}>{tNow('misc.daCoLoiXayRa')}</h1>
         <p style={{ margin: 0, color: '#6b7280' }}>
-          Vui lòng tải lại trang. Nếu lỗi vẫn còn, hãy báo cho quản trị viên.
+          {tNow('misc.vuiLongTaiLaiTrang')}
         </p>
         <button
           onClick={() => window.location.reload()}
@@ -43,7 +44,7 @@ export default function GlobalError({
             color: '#fff',
             cursor: 'pointer',
           }}>
-          Tải lại trang
+          {tNow('misc.taiLaiTrang')}
         </button>
       </body>
     </html>

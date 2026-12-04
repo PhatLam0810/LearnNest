@@ -4,28 +4,33 @@ import { useRouter } from 'next/navigation';
 import { Button, Empty, Result, Spin, Tag } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import 'dayjs/locale/vi';
 import { dashboardQuery } from '~mdDashboard/redux';
 import { asButton } from '@/utils/asButton';
 import type { MyAssignmentItem } from '~mdDashboard/redux/RTKQuery/types';
 import './styles.scss';
+import { tNow } from '@/i18n';
 
 dayjs.extend(relativeTime);
-dayjs.locale('vi');
 
 const STATUS_TAG: Record<
   'not_submitted' | 'passed' | 'failed',
   { color: string; label: string }
 > = {
-  passed: { color: 'success', label: 'Đã đạt' },
-  failed: { color: 'error', label: 'Chưa đạt' },
-  not_submitted: { color: 'default', label: 'Chưa nộp' },
+  passed: { color: 'success', label: tNow('misc.daDat') },
+  failed: { color: 'error', label: tNow('misc.chuaDat') },
+  not_submitted: { color: 'default', label: tNow('misc.chuaNop') },
 };
 
 const TYPE_LABEL: Record<MyAssignmentItem['assignmentType'], string> = {
-  practice: 'Bài thực hành',
-  quiz: 'Bài tập trắc nghiệm',
-  mockExam: 'Đề thi thử',
+  get practice() {
+    return tNow('misc.baiThucHanh');
+  },
+  get quiz() {
+    return tNow('misc.baiTapTracNghiem');
+  },
+  get mockExam() {
+    return tNow('misc.deThiThu');
+  },
 };
 
 // Mỗi loại bài giao mở đúng màn của nó (trước đây luôn mở /practice/<taskId>
@@ -59,8 +64,10 @@ const MyAssignmentsPage: React.FC = () => {
       <div className="my-assignments-center">
         <Result
           status="warning"
-          title="Không tải được bài được giao"
-          extra={<Button onClick={() => refetch()}>Thử lại</Button>}
+          title={tNow('misc.khongTaiDuocBaiDuoc')}
+          extra={
+            <Button onClick={() => refetch()}>{tNow('misc.thuLai')}</Button>
+          }
         />
       </div>
     );
@@ -70,14 +77,11 @@ const MyAssignmentsPage: React.FC = () => {
 
   return (
     <div className="my-assignments-page">
-      <h1 className="my-assignments-heading">Bài được giao</h1>
-      <p className="my-assignments-sub">
-        Các bài thực hành, bài trắc nghiệm và đề thi thử được giáo viên giao cho
-        lớp bạn tham gia, kèm hạn nộp.
-      </p>
+      <h1 className="my-assignments-heading">{tNow('misc.baiDuocGiao')}</h1>
+      <p className="my-assignments-sub">{tNow('misc.cacBaiThucHanhBai')}</p>
 
       {items.length === 0 ? (
-        <Empty description="Bạn chưa được giao bài nào." />
+        <Empty description={tNow('misc.banChuaDuocGiaoBai')} />
       ) : (
         <div className="my-assignments-list">
           {items.map(a => {
@@ -98,13 +102,16 @@ const MyAssignmentsPage: React.FC = () => {
                   : {})}>
                 <div className="my-assignments-item-head">
                   <Tag color={tag.color}>{tag.label}</Tag>
-                  {a.isLate && <Tag color="warning">Nộp trễ</Tag>}
-                  {a.isOverdue && <Tag color="warning">Quá hạn</Tag>}
+                  {a.isLate && <Tag color="warning">{tNow('misc.nopTre')}</Tag>}
+                  {a.isOverdue && (
+                    <Tag color="warning">{tNow('misc.quaHan')}</Tag>
+                  )}
                   {a.className && (
                     <span className="my-assignments-class">{a.className}</span>
                   )}
                   <span className="my-assignments-due">
-                    Hạn nộp: {dayjs(a.dueDate).format('DD/MM/YYYY HH:mm')}
+                    {tNow('misc.hanNop')}{' '}
+                    {dayjs(a.dueDate).format('DD/MM/YYYY HH:mm')}
                   </span>
                 </div>
                 <div className="my-assignments-title">

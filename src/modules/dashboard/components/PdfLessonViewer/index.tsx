@@ -23,6 +23,7 @@ import api from '@/services/api';
 import { messageApi } from '@hooks';
 import { Library } from '~mdDashboard/types';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 // Cấu hình worker ngay tại đây (không phải app/RootLayoutClient.tsx như
 // trước) - react-pdf/pdfjs-dist nặng, đặt ở root layout kéo theo mọi trang
@@ -146,7 +147,7 @@ const PdfLessonViewer: React.FC<Props> = ({
     sendProgress(total, total, true);
     setCompleted(true);
     onComplete?.();
-    messageApi.success('Đã đánh dấu hoàn thành tài liệu.');
+    messageApi.success(tNow('study.daDanhDauHoanThanh'));
   };
 
   const download = async () => {
@@ -171,10 +172,10 @@ const PdfLessonViewer: React.FC<Props> = ({
   if (!data.url || loadError) {
     return (
       <View style={styles.centerBox}>
-        <Text style={styles.muted}>Không tải được tài liệu PDF.</Text>
+        <Text style={styles.muted}>{tNow('study.khongTaiDuocTaiLieu')}</Text>
         {data.url ? (
           <Button icon={<ExportOutlined />} onClick={openInTab}>
-            Mở tab mới
+            {tNow('study.moTabMoi')}
           </Button>
         ) : null}
       </View>
@@ -217,18 +218,18 @@ const PdfLessonViewer: React.FC<Props> = ({
 
         {completed ? (
           <Text style={styles.doneTag}>
-            <CheckCircleOutlined /> Đã hoàn thành
+            <CheckCircleOutlined /> {tNow('study.daHoanThanh')}
           </Text>
         ) : (
           <Button size="small" type="primary" onClick={markDone}>
-            Đã đọc xong
+            {tNow('study.daDocXong')}
           </Button>
         )}
 
         {allowDownload ? (
           <>
             <Button size="small" icon={<DownloadOutlined />} onClick={download}>
-              Tải về
+              {tNow('study.taiVe')}
             </Button>
             <Button size="small" icon={<PrinterOutlined />} onClick={openInTab}>
               In

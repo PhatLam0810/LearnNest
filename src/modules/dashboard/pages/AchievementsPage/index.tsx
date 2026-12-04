@@ -3,6 +3,7 @@ import React from 'react';
 import { Progress, Spin } from 'antd';
 import { useGetMyAchievementsQuery } from '~mdDashboard/redux';
 import './styles.scss';
+import { tNow } from '@/i18n';
 
 const AchievementsPage: React.FC = () => {
   const { data, isFetching } = useGetMyAchievementsQuery();
@@ -20,9 +21,10 @@ const AchievementsPage: React.FC = () => {
 
   return (
     <div className="achv-page">
-      <h1 className="achv-heading">Thành tích</h1>
+      <h1 className="achv-heading">{tNow('misc.thanhTich')}</h1>
       <p className="achv-sub">
-        Đã mở khoá {unlockedCount}/{items.length} huy hiệu.
+        {tNow('misc.daMoKhoa')} {unlockedCount}/{items.length}{' '}
+        {tNow('misc.huyHieu')}
       </p>
 
       <div className="achv-grid">
@@ -34,7 +36,7 @@ const AchievementsPage: React.FC = () => {
             <div className="achv-card-title">{a.title}</div>
             <div className="achv-card-desc">{a.description}</div>
             {a.unlocked ? (
-              <div className="achv-badge-done">Đã đạt</div>
+              <div className="achv-badge-done">{tNow('misc.daDat')}</div>
             ) : a.progress ? (
               <Progress
                 percent={Math.round((a.progress[0] / a.progress[1]) * 100)}
@@ -42,7 +44,7 @@ const AchievementsPage: React.FC = () => {
                 format={() => `${a.progress![0]}/${a.progress![1]}`}
               />
             ) : (
-              <div className="achv-badge-locked">Chưa đạt</div>
+              <div className="achv-badge-locked">{tNow('misc.chuaDat')}</div>
             )}
           </div>
         ))}

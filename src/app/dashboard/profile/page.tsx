@@ -12,6 +12,7 @@ import {
 } from './components';
 import PremiumStatusCard from '@components/PremiumStatusCard';
 import { useRouter } from 'next/navigation';
+import { tNow } from '@/i18n';
 
 const ProfilePage: React.FC = () => {
   const router = useRouter();
@@ -20,16 +21,14 @@ const ProfilePage: React.FC = () => {
   );
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Cài Đặt</Text>
+      <Text style={styles.title}>{tNow('page.caiDat')}</Text>
       {mustChangePassword && (
         <View style={styles.forceBanner} {...({ role: 'alert' } as object)}>
           <Text style={styles.forceBannerTitle}>
-            Bạn cần đổi mật khẩu để tiếp tục
+            {tNow('page.banCanDoiMatKhau')}
           </Text>
           <Text style={styles.forceBannerText}>
-            Mật khẩu hiện tại là mã số sinh viên hoặc mật khẩu tạm được gửi qua
-            email. Hãy đặt mật khẩu mới ở phần Đổi mật khẩu bên dưới; sau đó bạn
-            đăng nhập lại để dùng LearnNest.
+            {tNow('page.matKhauHienTaiLa')}
           </Text>
         </View>
       )}

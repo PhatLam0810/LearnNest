@@ -7,6 +7,7 @@ import { StarFilled } from '@components/AppIcon';
 import { usePremium } from '@/modules/premium/usePremium';
 import styles from './styles';
 
+import { tNow } from '@/i18n';
 type PremiumStatusCardProps = {
   // Bấm "Gia hạn" / "Nâng cấp": trang Premium cuộn tới bảng giá, nơi khác chuyển trang.
   onAction: () => void;
@@ -21,19 +22,24 @@ const PremiumStatusCard: React.FC<PremiumStatusCardProps> = ({ onAction }) => {
 
   const adminOnly = isPremium && !info.active;
   const title = info.active
-    ? 'Gói Premium đang hoạt động'
+    ? tNow('ui.planActive')
     : adminOnly
-      ? 'Quyền Premium của quản trị'
+      ? tNow('ui.planAdmin')
       : info.expired
-        ? 'Gói Premium đã hết hạn'
-        : 'Gói miễn phí';
+        ? tNow('ui.planExpired')
+        : tNow('ui.planFree');
   const detail = info.active
-    ? `Hết hạn ngày ${dayjs(expiresAt).format('DD/MM/YYYY')} · còn ${info.daysLeft} ngày`
+    ? tNow('ui.detailActive', {
+        date: dayjs(expiresAt).format('DD/MM/YYYY'),
+        n: info.daysLeft,
+      })
     : adminOnly
-      ? 'Tài khoản quản trị có đầy đủ quyền Premium, không có ngày hết hạn.'
+      ? tNow('ui.detailAdmin')
       : info.expired
-        ? `Hết hạn từ ${dayjs(expiresAt).format('DD/MM/YYYY')}. Gia hạn để dùng lại đầy đủ quyền lợi.`
-        : 'Nâng cấp để dùng AI không giới hạn, thi thử và luyện tập đầy đủ.';
+        ? tNow('ui.detailExpired', {
+            date: dayjs(expiresAt).format('DD/MM/YYYY'),
+          })
+        : tNow('ui.detailFree');
 
   return (
     <View style={styles.card}>
@@ -52,15 +58,18 @@ const PremiumStatusCard: React.FC<PremiumStatusCardProps> = ({ onAction }) => {
             type="primary"
             style={{ width: 'auto' }}
             onClick={onAction}>
-            {info.active ? 'Gia hạn' : info.expired ? 'Mua lại' : 'Nâng cấp'}
+            {info.active
+              ? tNow('ui.renew')
+              : info.expired
+                ? tNow('ui.buyAgain')
+                : tNow('ui.upgrade')}
           </AppButton>
         )}
       </View>
       {info.expiringSoon && (
         <View style={styles.warning} {...({ role: 'status' } as object)}>
           <Text style={styles.warningText}>
-            Gói sắp hết hạn trong {info.daysLeft} ngày. Gia hạn ngay, ngày mới
-            được cộng nối tiếp vào hạn hiện tại.
+            {tNow('ui.expiringSoon', { n: info.daysLeft })}
           </Text>
         </View>
       )}

@@ -4,7 +4,6 @@ import React from 'react';
 import { Tag } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import 'dayjs/locale/vi';
 import { useAppSelector } from '@redux';
 import { useGetMyRoadmapQuery } from '~mdDashboard/redux';
 import { LearningInsight } from '~mdDashboard/redux/RTKQuery/types';
@@ -12,9 +11,9 @@ import AppButton from '@components/AppButton';
 import { messageApi } from '@hooks';
 import { useRegenerateRoadmapMutation } from '@/modules/premium/redux/RTKQuery';
 import './styles.scss';
+import { tNow } from '@/i18n';
 
 dayjs.extend(relativeTime);
-dayjs.locale('vi');
 
 interface InsightCardProps {
   insight: LearningInsight;
@@ -25,7 +24,7 @@ const InsightCard: React.FC<InsightCardProps> = ({ insight, isLatest }) => {
   return (
     <div className={`roadmap-card ${isLatest ? 'roadmap-card--latest' : ''}`}>
       <div className="roadmap-card__header">
-        {isLatest && <Tag color="green">Mới nhất</Tag>}
+        {isLatest && <Tag color="green">{tNow('page.moiNhat')}</Tag>}
         <span className="roadmap-card__date">
           {dayjs(insight.generatedAt).fromNow()}
         </span>
@@ -41,7 +40,7 @@ const InsightCard: React.FC<InsightCardProps> = ({ insight, isLatest }) => {
               {step.suggestedDeadline && (
                 <span className="roadmap-card__deadline">
                   {' '}
-                  (gợi ý: {step.suggestedDeadline})
+                  {tNow('page.goiY')} {step.suggestedDeadline})
                 </span>
               )}
             </li>
@@ -73,11 +72,11 @@ const MyRoadmapPage = () => {
     try {
       const r = await regenerate().unwrap();
       if (r?.skipped) {
-        messageApi.info('Bạn chưa có khóa học đang học dở để lập lộ trình.');
+        messageApi.info(tNow('page.banChuaCoKhoaHoc'));
         return;
       }
       await refetch();
-      messageApi.success('Đã làm mới lộ trình học tập');
+      messageApi.success(tNow('page.daLamMoiLoTrinh'));
     } catch {
       /* lỗi PREMIUM_REQUIRED đã hiện modal */
     }
@@ -88,19 +87,20 @@ const MyRoadmapPage = () => {
       loading={regenerating}
       onClick={handleRegenerate}
       style={{ width: 'auto' }}>
-      Làm mới lộ trình
+      {tNow('page.lamMoiLoTrinh')}
     </AppButton>
   );
 
   if (isFetching) {
-    return <div className="roadmap-empty-state">Đang tải dữ liệu...</div>;
+    return (
+      <div className="roadmap-empty-state">{tNow('page.dangTaiDuLieu')}</div>
+    );
   }
 
   if (!Array.isArray(insights) || insights.length === 0) {
     return (
       <div className="roadmap-empty-state">
-        Chưa có lộ trình học tập nào được tạo. Bấm nút 🤖 ở góc màn hình để xin
-        AI tư vấn ngay, hoặc chờ hệ thống tự động phân tích định kỳ.
+        {tNow('page.chuaCoLoTrinhHoc')}
         <div>{regenButton}</div>
       </div>
     );
@@ -108,7 +108,7 @@ const MyRoadmapPage = () => {
 
   return (
     <div className="my-roadmap-page">
-      <h1 className="my-roadmap-heading">Lộ trình học tập của tôi</h1>
+      <h1 className="my-roadmap-heading">{tNow('page.loTrinhHocTapCua')}</h1>
       {regenButton}
       <div className="my-roadmap-list">
         {insights.map((insight, idx) => (

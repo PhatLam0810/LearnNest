@@ -22,6 +22,7 @@ import {
 } from '~mdDashboard/utils/getLessonContentItems';
 import styles from './styles';
 import { CurriculumRailProps } from './types';
+import { tNow } from '@/i18n';
 
 // Khung skeleton của rail — dùng chung cho trạng thái loading 2 cột của
 // các trang có rail.
@@ -78,7 +79,9 @@ const CurriculumRail = ({
             <Text style={styles.moduleTitle} numberOfLines={2}>
               {moduleItem.title}
             </Text>
-            <Text style={styles.moduleCount}>{contentItems.length} bài</Text>
+            <Text style={styles.moduleCount}>
+              {contentItems.length} {tNow('study.bai')}
+            </Text>
           </View>
           {contentItems.map(contentItem => {
             const isTask = contentItem.kind === 'task';
@@ -96,18 +99,18 @@ const CurriculumRail = ({
               : !hasAccess(data);
             const isDone = isContentDone(contentItem);
             const meta = isTask
-              ? `Bài thực hành ${data.subject}`
+              ? tNow('study.baiThucHanh', { p0: data.subject })
               : data.type === 'Text'
-                ? 'Trắc nghiệm'
+                ? tNow('study.tracNghiem')
                 : convertDurationToTime(data.duration);
             const stateLabel = isSelected
-              ? 'Đang học'
+              ? tNow('study.dangHoc')
               : isDone
                 ? isTask
-                  ? 'Đạt'
-                  : 'Đã xong'
+                  ? tNow('study.dat2')
+                  : tNow('study.daXong')
                 : isLocked
-                  ? 'Chưa mở'
+                  ? tNow('study.chuaMo')
                   : '';
             const blocked = isLocked && !isSelected;
             const bookmarkIds = isTask
@@ -219,14 +222,14 @@ const CurriculumRail = ({
         !isMobile && ({ maxHeight: '100%' } as any),
       ]}>
       <View style={styles.railHeader}>
-        <Text style={styles.railTitle}>Nội dung khóa học</Text>
+        <Text style={styles.railTitle}>{tNow('study.noiDungKhoaHoc')}</Text>
         <Text style={styles.railProgressLabel}>
-          {doneContentCount}/{totalContentCount} bài đã hoàn thành ·{' '}
+          {doneContentCount}/{totalContentCount} {tNow('study.baiDaHoanThanh')}{' '}
           {progressPercent}%
         </Text>
         <div
           role="progressbar"
-          aria-label="Tiến độ khóa học"
+          aria-label={tNow('study.tienDoKhoaHoc')}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progressPercent}

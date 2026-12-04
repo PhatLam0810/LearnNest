@@ -5,6 +5,7 @@ import { MyCourseItem } from '~mdDashboard/redux/RTKQuery/types';
 import LessonThumbnail from '~mdDashboard/components/LessonThumbnail';
 import './styles.scss';
 
+import { tNow } from '@/i18n';
 interface CourseItemProps {
   course: MyCourseItem;
   formatRelativeTime: (date: string) => string;
@@ -46,10 +47,12 @@ export const CourseItem: React.FC<CourseItemProps> = React.memo(
         <div className="course-info">
           <h4 className="course-title">{course?.lessonName}</h4>
           <span className="course-time">
-            Học cách đây{' '}
-            {typeof formatRelativeTime === 'function'
-              ? formatRelativeTime(course?.lastStudiedAt)
-              : 'gần đây'}
+            {tNow('ui.studiedAgo', {
+              ago:
+                typeof formatRelativeTime === 'function'
+                  ? formatRelativeTime(course?.lastStudiedAt)
+                  : tNow('ui.recently'),
+            })}
           </span>
           <div className="course-progress-bar">
             <Progress

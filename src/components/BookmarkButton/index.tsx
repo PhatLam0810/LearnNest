@@ -8,6 +8,7 @@ import type { BookmarkItemType } from '~mdDashboard/redux/RTKQuery/types';
 import { AppIcon } from '@components/AppIcon';
 import { Bookmark, BookmarkCheck } from 'lucide';
 
+import { tNow } from '@/i18n';
 interface BookmarkButtonProps {
   itemType: BookmarkItemType;
   itemId: string;
@@ -52,18 +53,20 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({
       const res = await toggle({ itemType, itemId, lessonId }).unwrap();
       setSaved(res.bookmarked);
       onToggled?.(res.bookmarked);
-      messageApi.success(res.bookmarked ? 'Đã lưu' : 'Đã bỏ lưu');
+      messageApi.success(
+        res.bookmarked ? tNow('ui.saved') : tNow('ui.unsaved'),
+      );
     } catch {
       setSaved(!next); // rollback
-      messageApi.error('Không thực hiện được, thử lại sau');
+      messageApi.error(tNow('ui.actionFailed'));
     }
   };
 
   return (
-    <Tooltip title={saved ? 'Bỏ lưu' : 'Lưu để xem lại'}>
+    <Tooltip title={saved ? tNow('ui.unsave') : tNow('ui.saveForLater')}>
       <button
         type="button"
-        aria-label={saved ? 'Bỏ lưu' : 'Lưu để xem lại'}
+        aria-label={saved ? tNow('ui.unsave') : tNow('ui.saveForLater')}
         aria-pressed={saved}
         onClick={handleClick}
         style={{
@@ -101,7 +104,7 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({
               fontWeight: 500,
               color: saved ? '#ffffff' : 'var(--color-text-body)',
             }}>
-            {saved ? 'Đã lưu' : 'Lưu'}
+            {saved ? tNow('ui.saved') : tNow('ui.save')}
           </span>
         )}
       </button>

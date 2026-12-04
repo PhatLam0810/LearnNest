@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import './authLayout.css';
+import LangToggle from '@components/LangToggle';
 
 // Nền ambient (blob gradient màu VHU, tự trôi nhẹ bằng CSS) + hiệu ứng
 // slide-up/fade-in lúc vào trang - dùng chung cho toàn bộ nhóm (auth)
@@ -10,6 +11,9 @@ import './authLayout.css';
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="auth-bg">
+      <div className="auth-lang">
+        <LangToggle />
+      </div>
       <div className="auth-enter">{children}</div>
     </div>
   );

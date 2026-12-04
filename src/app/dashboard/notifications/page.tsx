@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { dashboardQuery } from '~mdDashboard/redux';
 import { NotificationItem } from '~mdDashboard/redux/RTKQuery/types';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 // Trang "Tất Cả Thông Báo" - liệt kê đầy đủ thông báo của tài khoản đang
 // đăng nhập (chung cho cả User lẫn Admin, chỉ khác nội dung theo vai trò
@@ -32,7 +33,7 @@ const NotificationsPage: React.FC = () => {
 
   const columns: TableProps<NotificationItem>['columns'] = [
     {
-      title: 'Tiêu đề',
+      title: tNow('page.tieuDe'),
       dataIndex: 'title',
       key: 'title',
       render: (_: unknown, r: NotificationItem) => (
@@ -47,7 +48,7 @@ const NotificationsPage: React.FC = () => {
       ),
     },
     {
-      title: 'Thời gian',
+      title: tNow('page.thoiGian'),
       dataIndex: 'createdAt',
       key: 'createdAt',
       width: 180,
@@ -57,7 +58,7 @@ const NotificationsPage: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Tất Cả Thông Báo</Text>
+      <Text style={styles.title}>{tNow('page.tatCaThongBao')}</Text>
 
       <Table
         columns={columns}

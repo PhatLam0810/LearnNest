@@ -11,6 +11,7 @@ import { dashboardQuery } from '~mdDashboard/redux';
 import { RecentTestResult } from '~mdDashboard/redux/RTKQuery/types';
 import { AppButton } from '@components';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 // recharts chỉ hiện khi > 1 kết quả (điều kiện bên dưới) - tách khỏi bundle
 // chính của trang.
@@ -72,18 +73,16 @@ const MyCoursesPage = () => {
   return (
     <View style={styles.container}>
       <View>
-        <Text style={styles.pageTitle}>Tổng Quan</Text>
-        <Text style={styles.pageSubtitle}>
-          Tiến độ học tập của bạn trong 30 ngày gần nhất
-        </Text>
+        <Text style={styles.pageTitle}>{tNow('page.tongQuan')}</Text>
+        <Text style={styles.pageSubtitle}>{tNow('page.tienDoHocTapCua')}</Text>
       </View>
 
       <View style={styles.topRow}>
         <View style={styles.chartCard}>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardTitle}>Giờ học theo tuần</Text>
+            <Text style={styles.cardTitle}>{tNow('page.gioHocTheoTuan')}</Text>
             <Text style={styles.cardMeta}>
-              Tổng {overview?.totalHours ?? 0} giờ
+              {tNow('page.tong')} {overview?.totalHours ?? 0} {tNow('page.gio')}
             </Text>
           </View>
           <View style={styles.barsRow}>
@@ -110,15 +109,19 @@ const MyCoursesPage = () => {
 
         <View style={styles.resultsCard}>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardTitle}>Kết quả bài kiểm tra</Text>
+            <Text style={styles.cardTitle}>
+              {tNow('page.ketQuaBaiKiemTra')}
+            </Text>
             <Text
               style={styles.viewAllLink}
               onClick={() => router.push('/dashboard/results')}>
-              Xem tất cả
+              {tNow('page.xemTatCa')}
             </Text>
           </View>
           {!overview?.recentResults?.length && (
-            <Text style={styles.emptyText}>Chưa có bài kiểm tra nào.</Text>
+            <Text style={styles.emptyText}>
+              {tNow('page.chuaCoBaiKiemTra')}
+            </Text>
           )}
           {overview?.recentResults?.map(r => (
             <View
@@ -138,10 +141,10 @@ const MyCoursesPage = () => {
                           : styles.resultTypeTagQuiz,
                     ]}>
                     {r.type === 'practice'
-                      ? 'Bài tập'
+                      ? tNow('page.baiTap')
                       : r.type === 'mock_exam'
-                        ? 'Thi thử'
-                        : 'Trắc nghiệm'}
+                        ? tNow('page.thiThu')
+                        : tNow('page.tracNghiem')}
                   </Text>
                 </View>
                 <Text style={styles.resultDate}>
@@ -159,9 +162,11 @@ const MyCoursesPage = () => {
       {scoreChartData.length > 1 && (
         <View style={styles.chartCard}>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardTitle}>Điểm số theo thời gian</Text>
+            <Text style={styles.cardTitle}>
+              {tNow('page.diemSoTheoThoiGian')}
+            </Text>
             <Text style={styles.cardMeta}>
-              {scoreChartData.length} lần làm gần nhất
+              {scoreChartData.length} {tNow('page.lanLamGanNhat')}
             </Text>
           </View>
           <div style={{ width: '100%', height: 220 }}>
@@ -172,42 +177,43 @@ const MyCoursesPage = () => {
 
       {latestInsight && (
         <View style={styles.aiSuggestionBox}>
-          <Text style={styles.aiTitle}>Đề xuất từ Lộ Trình AI</Text>
+          <Text style={styles.aiTitle}>{tNow('page.deXuatTuLoTrinh')}</Text>
           <Text style={styles.aiText}>{latestInsight.summary}</Text>
           <AppButton
             style={styles.aiButton}
             onClick={() => router.push('/dashboard/my-roadmap')}>
-            {latestInsight.roadmap?.[0]?.action || 'Xem lộ trình đề xuất'}
+            {latestInsight.roadmap?.[0]?.action ||
+              tNow('page.xemLoTrinhDeXuat')}
           </AppButton>
         </View>
       )}
 
       <View>
-        <Text style={styles.sectionTitle}>Khóa học của tôi</Text>
+        <Text style={styles.sectionTitle}>{tNow('page.khoaHocCuaToi')}</Text>
       </View>
 
       {loadingCourses ? (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyText}>Đang tải dữ liệu...</Text>
+          <Text style={styles.emptyText}>{tNow('page.dangTaiDuLieu')}</Text>
         </View>
       ) : !myCourses.length ? (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyText}>Bạn chưa bắt đầu khóa học nào.</Text>
+          <Text style={styles.emptyText}>{tNow('page.banChuaBatDauKhoa')}</Text>
         </View>
       ) : (
         <View style={styles.tableCard}>
           <View style={styles.tableHeaderRow}>
             <Text style={[styles.tableHeaderCell, styles.colCourse]}>
-              Khóa học
+              {tNow('page.khoaHoc')}
             </Text>
             <Text style={[styles.tableHeaderCell, styles.colCompleted]}>
-              Bài đã xong
+              {tNow('page.baiDaXong')}
             </Text>
             <Text style={[styles.tableHeaderCell, styles.colProgress]}>
-              Tiến độ
+              {tNow('page.tienDo')}
             </Text>
             <Text style={[styles.tableHeaderCell, styles.colLastStudied]}>
-              Học lần cuối
+              {tNow('page.hocLanCuoi')}
             </Text>
           </View>
           {myCourses
@@ -223,7 +229,7 @@ const MyCoursesPage = () => {
                   <Text
                     style={[styles.courseNameCell, styles.colCourse]}
                     numberOfLines={1}>
-                    {course.lessonName || 'Khóa học đang cập nhật...'}
+                    {course.lessonName || tNow('page.khoaHocDangCapNhat')}
                   </Text>
                   <Text style={[styles.completedCell, styles.colCompleted]}>
                     {course.completedItems ?? 0} / {course.totalItems ?? 0}
@@ -241,7 +247,7 @@ const MyCoursesPage = () => {
                     {isDone ? (
                       <Text
                         style={[styles.progressPct, styles.progressPctDone]}>
-                        Hoàn thành
+                        {tNow('page.hoanThanh')}
                       </Text>
                     ) : (
                       <Text style={styles.progressPct}>{progress}%</Text>
@@ -250,7 +256,7 @@ const MyCoursesPage = () => {
                   <Text style={[styles.lastStudiedCell, styles.colLastStudied]}>
                     {course.lastStudiedAt
                       ? formatRelativeTime(course.lastStudiedAt)
-                      : 'Chưa học'}
+                      : tNow('page.chuaHoc')}
                   </Text>
                 </View>
               );

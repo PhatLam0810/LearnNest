@@ -16,6 +16,7 @@ import {
   PremiumPlan,
 } from '@/modules/premium/redux/types';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 type PremiumCheckoutModalProps = {
   plan: PremiumPlan | null;
@@ -108,11 +109,11 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
       await sendOtp({ email }).unwrap();
       setOtpSent(true);
       setResendCooldown(60);
-      messageApi.success('Đã gửi mã OTP về email của bạn');
+      messageApi.success(tNow('comp.daGuiMaOtpVe'));
     } catch (e) {
       messageApi.error(
         (e as { data?: { message?: string } })?.data?.message ||
-          'Không gửi được OTP, thử lại sau',
+          tNow('comp.khongGuiDuocOtpThu'),
       );
     }
   };
@@ -120,12 +121,12 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
   const start = async () => {
     if (!plan) return;
     if (!name.trim()) {
-      setError('Vui lòng nhập họ tên người thanh toán');
+      setError(tNow('comp.vuiLongNhapHoTen'));
       setErrorField('name');
       return;
     }
     if (!otp.trim()) {
-      setError('Vui lòng nhập mã OTP đã gửi về email');
+      setError(tNow('comp.vuiLongNhapMaOtp'));
       setErrorField('otp');
       return;
     }
@@ -142,7 +143,7 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
     } catch (e) {
       const msg =
         (e as { data?: { message?: string } })?.data?.message ||
-        'Không tạo được đơn, thử lại sau';
+        tNow('comp.khongTaoDuocDonThu');
       setError(msg);
       setErrorField('name'); // lỗi chung của cả đơn, hiện ở đầu form
       // Lỗi "đang có đơn pending" dễ bị bỏ sót nếu chỉ hiện chữ nhỏ dưới ô
@@ -167,7 +168,9 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
       <View style={styles.shell}>
         <View style={styles.header}>
           <Text role="heading" aria-level={2} style={styles.title}>
-            {order ? 'Quét mã để thanh toán' : 'Xác nhận đơn Premium'}
+            {order
+              ? tNow('comp.quetMaDeThanhToan')
+              : tNow('comp.xacNhanDonPremium')}
           </Text>
         </View>
 
@@ -175,15 +178,17 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
           <View style={styles.body}>
             <View style={styles.summary}>
               <View style={styles.row}>
-                <Text style={styles.label}>Gói</Text>
+                <Text style={styles.label}>{tNow('comp.goi')}</Text>
                 <Text style={styles.value}>{plan?.label}</Text>
               </View>
               <View style={styles.row}>
-                <Text style={styles.label}>Thời hạn</Text>
-                <Text style={styles.value}>{plan?.days} ngày</Text>
+                <Text style={styles.label}>{tNow('comp.thoiHan')}</Text>
+                <Text style={styles.value}>
+                  {plan?.days} {tNow('comp.ngay')}
+                </Text>
               </View>
               <View style={styles.row}>
-                <Text style={styles.label}>Số tiền</Text>
+                <Text style={styles.label}>{tNow('comp.soTien')}</Text>
                 <Text style={styles.amount}>
                   {plan ? formatVnd(plan.amount) : ''}
                 </Text>
@@ -191,7 +196,7 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
             </View>
             <View style={styles.field}>
               <Text nativeID="checkout-name-label" style={styles.label}>
-                Họ tên người thanh toán
+                {tNow('comp.hoTenNguoiThanhToan')}
               </Text>
               <Input
                 aria-labelledby="checkout-name-label"
@@ -208,7 +213,8 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
             </View>
             <View style={styles.field}>
               <Text nativeID="checkout-otp-label" style={styles.label}>
-                Mã OTP xác nhận mua (gửi về {email || 'email của bạn'})
+                {tNow('comp.maOtpXacNhanMua')}{' '}
+                {email || tNow('comp.emailCuaBan')})
               </Text>
               <View style={styles.row}>
                 <Input
@@ -220,7 +226,11 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
                   disabled={!otpSent}
                   status={errorField === 'otp' ? 'error' : undefined}
                   aria-invalid={errorField === 'otp'}
-                  placeholder={otpSent ? 'Nhập mã 6 số' : 'Bấm Gửi OTP trước'}
+                  placeholder={
+                    otpSent
+                      ? tNow('comp.nhapMa6So')
+                      : tNow('comp.bamGuiOtpTruoc')
+                  }
                   onChange={e => setOtp(e.target.value)}
                 />
                 <AppButton
@@ -230,27 +240,23 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
                   disabled={resendCooldown > 0}
                   onClick={requestOtp}>
                   {resendCooldown > 0
-                    ? `Gửi lại sau ${resendCooldown}s`
+                    ? tNow('comp.guiLaiSauS', { p0: resendCooldown })
                     : otpSent
-                      ? 'Gửi lại OTP'
-                      : 'Gửi OTP'}
+                      ? tNow('comp.guiLaiOtp')
+                      : tNow('comp.guiOtp')}
                 </AppButton>
               </View>
               {errorField === 'otp' && (
                 <Text style={styles.error}>{error}</Text>
               )}
             </View>
-            <Text style={styles.note}>
-              Thanh toán một lần bằng chuyển khoản QR. LearnNest không lưu thẻ
-              của bạn và không tự động gia hạn. Đơn đã thanh toán là chốt, không
-              hoàn tiền.
-            </Text>
+            <Text style={styles.note}>{tNow('comp.thanhToanMotLanBang')}</Text>
             <View style={styles.actions}>
               <AppButton type="primary" loading={isLoading} onClick={start}>
-                Tạo mã QR thanh toán
+                {tNow('comp.taoMaQrThanhToan')}
               </AppButton>
               <AppButton disabled={isLoading} onClick={onClose}>
-                Hủy
+                {tNow('comp.huy')}
               </AppButton>
             </View>
           </View>
@@ -260,7 +266,10 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={order.qrUrl}
-                alt={`Mã QR chuyển khoản ${formatVnd(order.amount)} nội dung ${order.transferContent}`}
+                alt={tNow('comp.maQrChuyenKhoanNoi', {
+                  p0: formatVnd(order.amount),
+                  p1: order.transferContent,
+                })}
                 width={240}
                 height={240}
                 style={{ borderRadius: 12 }}
@@ -268,25 +277,25 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
             </View>
             <View style={styles.summary}>
               <View style={styles.row}>
-                <Text style={styles.label}>Ngân hàng</Text>
+                <Text style={styles.label}>{tNow('comp.nganHang')}</Text>
                 <Text style={styles.value}>{order.bank.name}</Text>
               </View>
               <View style={styles.row}>
-                <Text style={styles.label}>Số tài khoản</Text>
+                <Text style={styles.label}>{tNow('comp.soTaiKhoan')}</Text>
                 <Text selectable style={styles.value}>
                   {order.bank.accountNo}
                 </Text>
               </View>
               <View style={styles.row}>
-                <Text style={styles.label}>Chủ tài khoản</Text>
+                <Text style={styles.label}>{tNow('comp.chuTaiKhoan')}</Text>
                 <Text style={styles.value}>{order.bank.accountName}</Text>
               </View>
               <View style={styles.row}>
-                <Text style={styles.label}>Số tiền</Text>
+                <Text style={styles.label}>{tNow('comp.soTien')}</Text>
                 <Text style={styles.amount}>{formatVnd(order.amount)}</Text>
               </View>
               <View style={styles.row}>
-                <Text style={styles.label}>Nội dung (bắt buộc)</Text>
+                <Text style={styles.label}>{tNow('comp.noiDungBatBuoc')}</Text>
                 <Text selectable style={styles.value}>
                   {order.transferContent}
                 </Text>
@@ -296,17 +305,18 @@ const PremiumCheckoutModal: React.FC<PremiumCheckoutModalProps> = ({
               style={styles.waiting}
               {...({ role: 'status', 'aria-live': 'polite' } as object)}>
               <Text style={styles.value}>
-                Đang chờ nhận tiền... trang sẽ tự cập nhật khi chuyển khoản
-                thành công.
+                {tNow('comp.dangChoNhanTienTrang')}
               </Text>
               <Text style={styles.note}>
                 {left > 0
-                  ? `Mã có hiệu lực hiển thị ${mmss(left)}. `
-                  : 'Đã quá thời gian gợi ý, nhưng tiền chuyển đúng nội dung vẫn được ghi nhận. '}
-                Nhớ nhập đúng số tiền và nội dung.
+                  ? tNow('comp.maCoHieuLucHien', { p0: mmss(left) })
+                  : tNow('comp.daQuaThoiGianGoi')}
+                {tNow('comp.nhoNhapDungSoTien')}
               </Text>
             </View>
-            <AppButton onClick={onClose}>Đóng (đơn vẫn được giữ)</AppButton>
+            <AppButton onClick={onClose}>
+              {tNow('comp.dongDonVanDuocGiu')}
+            </AppButton>
           </View>
         )}
       </View>

@@ -7,6 +7,7 @@ import { useResponsive } from '@/styles/responsive';
 import { dashboardQuery } from '~mdDashboard/redux';
 import { useSearchContext } from '..';
 
+import { tNow } from '@/i18n';
 const MIN_SEARCH_LENGTH = 2;
 
 const SearchBar: React.FC = () => {
@@ -39,9 +40,9 @@ const SearchBar: React.FC = () => {
     });
 
   const sections = [
-    { label: 'Khóa học', items: results?.lessons },
-    { label: 'Nội dung', items: results?.libraries },
-    { label: 'Bài thực hành', items: results?.tasks },
+    { label: tNow('ui.searchCourses'), items: results?.lessons },
+    { label: tNow('ui.searchContent'), items: results?.libraries },
+    { label: tNow('ui.searchTasks'), items: results?.tasks },
   ].filter(s => s.items && s.items.length > 0);
 
   const searchOptions = sections.map(s => ({
@@ -61,8 +62,8 @@ const SearchBar: React.FC = () => {
   const isDropdownOpen = globalQuery.length >= MIN_SEARCH_LENGTH;
 
   const sortItems = [
-    { key: 'desc', label: 'Cũ nhất' },
-    { key: 'asc', label: 'Mới nhất' },
+    { key: 'desc', label: tNow('ui.oldest') },
+    { key: 'asc', label: tNow('ui.newest') },
   ];
 
   const filterButton = (
@@ -98,7 +99,7 @@ const SearchBar: React.FC = () => {
             <Spin size="small" />
           ) : (
             <Empty
-              description="Không tìm thấy kết quả"
+              description={tNow('ui.noResults')}
               image={Empty.PRESENTED_IMAGE_SIMPLE}
             />
           )
@@ -119,7 +120,9 @@ const SearchBar: React.FC = () => {
             />
           }
           suffix={!isMobile ? filterButton : undefined}
-          placeholder={isMobile ? 'Tìm...' : 'Tìm khóa học, bài thực hành...'}
+          placeholder={
+            isMobile ? tNow('ui.searchShort') : tNow('ui.searchLong')
+          }
           allowClear
           size={isMobile ? 'middle' : 'large'}
           onPressEnter={() => setKeyword(text.trim())}

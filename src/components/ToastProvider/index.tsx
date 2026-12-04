@@ -5,6 +5,7 @@ import { toastStore, ToastKind, ToastOptions } from '@/hooks/toastStore';
 import motion from '@/styles/motion';
 import styles, { toastAccent } from './styles';
 
+import { tNow } from '@/i18n';
 const GLYPH: Record<ToastKind, string> = {
   success: '✓',
   error: '✕',
@@ -56,7 +57,7 @@ const ToastProvider: React.FC = () => {
           </View>
           <button
             type="button"
-            aria-label="Đóng thông báo"
+            aria-label={tNow('ui.closeToast')}
             style={styles.close as React.CSSProperties}
             onClick={() => toastStore.dismiss(t.id)}>
             ✕

@@ -6,6 +6,7 @@ import { PlayCircleOutlined, BookOpenOutlined } from '@components/AppIcon';
 import { MyCourseItem } from '~mdDashboard/redux/RTKQuery/types';
 import styles from './styles';
 
+import { useT } from '@/i18n/LangProvider';
 type ContinueLearningBannerProps = {
   courses: MyCourseItem[];
   loading: boolean;
@@ -19,6 +20,7 @@ const ContinueLearningBanner: React.FC<ContinueLearningBannerProps> = ({
   loading,
 }) => {
   const router = useRouter();
+  const t = useT();
 
   const latestCourse = useMemo(() => {
     if (!courses?.length) return null;
@@ -35,25 +37,20 @@ const ContinueLearningBanner: React.FC<ContinueLearningBannerProps> = ({
 
   if (!latestCourse) {
     return (
-      <View style={styles.banner} aria-label="Tiếp tục bài học">
+      <View style={styles.banner} aria-label={t('home.continueAria')}>
         <View style={styles.textCol}>
           <View style={styles.cardTag}>
             <BookOpenOutlined size={14} color="var(--color-vhu-secondary)" />
-            <Text style={styles.cardTagText}>Bắt đầu lộ trình</Text>
+            <Text style={styles.cardTagText}>{t('home.startPath')}</Text>
           </View>
-          <Text style={styles.headline}>
-            Sẵn sàng bứt phá cùng chứng chỉ MOS & CNTT
-          </Text>
-          <Text style={styles.subtitle}>
-            Chọn một khóa học để bắt đầu tích lũy kiến thức và điểm rèn luyện
-            ngay hôm nay.
-          </Text>
+          <Text style={styles.headline}>{t('home.readyHeadline')}</Text>
+          <Text style={styles.subtitle}>{t('home.readySub')}</Text>
           <View style={styles.actionsRow}>
             <AppButton
               style={styles.ctaButton}
               onClick={() => router.push('/dashboard/lesson')}>
               <PlayCircleOutlined size={16} color="var(--color-text-primary)" />
-              Khám phá khóa học
+              {t('home.exploreCourses')}
             </AppButton>
           </View>
         </View>
@@ -68,23 +65,29 @@ const ContinueLearningBanner: React.FC<ContinueLearningBannerProps> = ({
 
   const headline =
     remainingMinutes > 0 && latestCourse.lastSubLessonTitle
-      ? `Còn ${remainingMinutes} phút nữa là xong: "${latestCourse.lastSubLessonTitle}"`
-      : `Tiếp tục học: "${latestCourse.lessonName}"`;
+      ? t('home.minutesLeft', {
+          n: remainingMinutes,
+          title: latestCourse.lastSubLessonTitle,
+        })
+      : t('home.continueCourse', { title: latestCourse.lessonName });
 
   const hasLessonCount =
     !!latestCourse.totalItems && latestCourse.totalItems > 0;
 
   return (
-    <View style={styles.banner} aria-label="Tiếp tục bài học gần nhất">
+    <View style={styles.banner} aria-label={t('home.continueLatestAria')}>
       <View style={styles.textCol}>
         <View style={styles.cardTag}>
-          <Text style={styles.cardTagText}>🔥 TIẾP TỤC BÀI HỌC GẦN NHẤT</Text>
+          <Text style={styles.cardTagText}>{t('home.continueLatest')}</Text>
         </View>
         <Text style={styles.headline}>{headline}</Text>
         {hasLessonCount && (
           <Text style={styles.subtitle}>
-            {latestCourse.lessonName} · Đã hoàn thành{' '}
-            {latestCourse.completedItems || 0}/{latestCourse.totalItems} bài
+            {t('home.completedOf', {
+              name: latestCourse.lessonName,
+              done: latestCourse.completedItems || 0,
+              total: latestCourse.totalItems,
+            })}
           </Text>
         )}
         <View style={styles.actionsRow}>
@@ -96,12 +99,12 @@ const ContinueLearningBanner: React.FC<ContinueLearningBannerProps> = ({
               )
             }>
             <PlayCircleOutlined size={18} color="var(--color-text-primary)" />
-            Học tiếp ngay
+            {t('home.resume')}
           </AppButton>
           <AppButton
             style={styles.secondaryButton}
             onClick={() => router.push('/dashboard/lesson')}>
-            Xem tất cả khóa học
+            {t('home.allCourses')}
           </AppButton>
         </View>
       </View>
@@ -111,14 +114,14 @@ const ContinueLearningBanner: React.FC<ContinueLearningBannerProps> = ({
           style={styles.progressTrack}
           {...({
             role: 'progressbar',
-            'aria-label': 'Tiến độ hoàn thành',
+            'aria-label': t('home.progressAria'),
             'aria-valuemin': 0,
             'aria-valuemax': 100,
             'aria-valuenow': progress,
           } as object)}>
           <View style={[styles.progressFill, { width: `${progress}%` }]} />
         </View>
-        <Text style={styles.progressCaption}>Tiến độ khóa học này</Text>
+        <Text style={styles.progressCaption}>{t('home.courseProgress')}</Text>
       </View>
     </View>
   );

@@ -26,6 +26,7 @@ import { useResponsive } from '@/styles/responsive';
 import { asButton } from '@/utils/asButton';
 import { typography } from '@styles';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 type Props = {
   taskId: string;
@@ -114,7 +115,7 @@ const PracticeTaskContent: React.FC<Props> = ({
       a.remove();
       URL.revokeObjectURL(blobUrl);
     } catch {
-      messageApi.error('Tải file đề gốc thất bại, vui lòng thử lại');
+      messageApi.error(tNow('study.taiFileDeGocThat'));
     }
   };
 
@@ -139,15 +140,19 @@ const PracticeTaskContent: React.FC<Props> = ({
         if (result) {
           setLatestResult(result);
           if (isMockExam) {
-            messageApi.success('Đã nộp bài làm cho bài này.');
+            messageApi.success(tNow('study.daNopBaiLamCho'));
           } else if (result.isPass) {
             messageApi.success(
-              `Đã đạt ${toScore10(result.totalScore, result.maxScore)}/10 điểm — bạn có thể qua nội dung tiếp theo.`,
+              tNow('study.daDat10DiemBan', {
+                p0: toScore10(result.totalScore, result.maxScore),
+              }),
             );
             onPassed?.();
           } else {
             messageApi.warning(
-              `Được ${toScore10(result.totalScore, result.maxScore)}/10 điểm — cần đạt tối thiểu 8 điểm mới được qua nội dung tiếp theo, hãy làm lại.`,
+              tNow('study.duoc10DiemCanDat', {
+                p0: toScore10(result.totalScore, result.maxScore),
+              }),
             );
           }
           refetchSubmissions();
@@ -157,7 +162,7 @@ const PracticeTaskContent: React.FC<Props> = ({
       if (info.file.status === 'error') {
         setIsSubmitting(false);
         const serverMessage = (info.file.response as any)?.message;
-        messageApi.error(serverMessage || 'Nộp bài thất bại, vui lòng thử lại');
+        messageApi.error(serverMessage || tNow('study.nopBaiThatBaiVui'));
       }
     },
   };
@@ -176,7 +181,9 @@ const PracticeTaskContent: React.FC<Props> = ({
     const lockedMessage = typeof rawMessage === 'string' ? rawMessage : '';
     return (
       <View style={styles.pageContainer}>
-        <Empty description={lockedMessage || 'Không tìm thấy đề thực hành'} />
+        <Empty
+          description={lockedMessage || tNow('study.khongTimThayDeThuc')}
+        />
       </View>
     );
   }
@@ -230,9 +237,11 @@ const PracticeTaskContent: React.FC<Props> = ({
               onClick={() => router.push('/dashboard/practice')}
               {...asButton(
                 () => router.push('/dashboard/practice'),
-                'Quay lại',
+                tNow('study.quayLai'),
               )}>
-              <Text style={styles.backButtonText}>← Quay lại</Text>
+              <Text style={styles.backButtonText}>
+                {tNow('study.quayLai2')}
+              </Text>
             </View>
 
             <View
@@ -252,8 +261,14 @@ const PracticeTaskContent: React.FC<Props> = ({
                 {task.title}
               </Text>
               <Text style={styles.headerMeta}>
-                {task.subject} · {task.difficulty || 'Trung bình'} ·{' '}
-                {criteria.length} yêu cầu chấm điểm
+                {task.subject} ·{' '}
+                {(
+                  {
+                    Dễ: tNow('learn.diffEasy'),
+                    'Nâng cao': tNow('learn.diffHard'),
+                  } as Record<string, string>
+                )[task.difficulty ?? ''] ?? tNow('learn.diffMedium')}{' '}
+                · {criteria.length} {tNow('study.yeuCauChamDiem')}
               </Text>
             </View>
           </View>
@@ -290,12 +305,12 @@ const PracticeTaskContent: React.FC<Props> = ({
                       : 'var(--color-text-muted)',
                 }}>
                 {isSubmitting
-                  ? '◌ Đang chấm…'
+                  ? tNow('study.dangCham')
                   : isGraded
                     ? currentResult?.isPass
-                      ? `✓ Đạt · ${score10}/10`
-                      : `✕ Chưa đạt · ${score10}/10`
-                    : '○ Chưa nộp'}
+                      ? tNow('study.dat10', { p0: score10 })
+                      : tNow('study.chuaDat10', { p0: score10 })
+                    : tNow('study.chuaNop')}
               </Text>
             </View>
           </View>
@@ -317,14 +332,14 @@ const PracticeTaskContent: React.FC<Props> = ({
                 onClick={() => setActiveTab('task')}
                 {...asButton(
                   () => setActiveTab('task'),
-                  'Xem tab Đề bài & Nhiệm vụ',
+                  tNow('study.xemTabDeBaiNhiem'),
                 )}>
                 <Text
                   style={[
                     styles.tabItemText,
                     activeTab === 'task' && styles.tabItemTextActive,
                   ]}>
-                  Đề bài &amp; Nhiệm vụ
+                  {tNow('study.deBaiAmpNhiemVu')}
                 </Text>
               </View>
               <View
@@ -335,14 +350,14 @@ const PracticeTaskContent: React.FC<Props> = ({
                 onClick={() => setActiveTab('fix')}
                 {...asButton(
                   () => setActiveTab('fix'),
-                  'Xem tab Hướng dẫn sửa lỗi',
+                  tNow('study.xemTabHuongDanSua'),
                 )}>
                 <Text
                   style={[
                     styles.tabItemText,
                     activeTab === 'fix' && styles.tabItemTextActive,
                   ]}>
-                  Hướng dẫn sửa lỗi
+                  {tNow('study.huongDanSuaLoi')}
                 </Text>
                 <View style={styles.fixBadge}>
                   <Text style={styles.fixBadgeText}>{fixCount}</Text>
@@ -356,16 +371,26 @@ const PracticeTaskContent: React.FC<Props> = ({
             <View style={styles.card}>
               <View style={styles.cardHeader}>
                 <View style={styles.cardHeaderTitleRow}>
-                  <Text style={styles.cardHeaderTitle}>Yêu cầu đề bài</Text>
+                  <Text style={styles.cardHeaderTitle}>
+                    {tNow('study.yeuCauDeBai')}
+                  </Text>
                   <Text style={styles.cardHeaderCounter}>
                     {isGraded
-                      ? `${passedCriteriaCount}/${criteria.length} yêu cầu đạt`
-                      : `${criteria.length} yêu cầu`}
+                      ? tNow('study.yeuCauDat', {
+                          p0: passedCriteriaCount,
+                          p1: criteria.length,
+                        })
+                      : tNow('study.yeuCau', { p0: criteria.length })}
                   </Text>
                 </View>
                 <Text style={styles.cardHeaderDesc}>
                   {task.description ||
-                    `Mở file đề gốc, hoàn thành các yêu cầu bên dưới trên sheet ${criteria[0]?.params?.sheet || 'bài làm'}, lưu lại rồi nộp file ${accept}.`}
+                    tNow('study.moFileDeGocHoan', {
+                      p0:
+                        criteria[0]?.params?.sheet ||
+                        tNow('study.sheetDefault'),
+                      p1: accept,
+                    })}
                 </Text>
               </View>
 
@@ -378,10 +403,16 @@ const PracticeTaskContent: React.FC<Props> = ({
                   const isFailed = res && !res.passed;
                   const whereStr = [
                     c.params?.sheet ? `Sheet ${c.params.sheet}` : null,
-                    c.params?.cell ? `ô ${c.params.cell}` : null,
-                    c.params?.range ? `vùng ${c.params.range}` : null,
-                    c.params?.ySplit ? `cố định ${c.params.ySplit} hàng` : null,
-                    c.type.includes('chart') ? 'biểu đồ' : null,
+                    c.params?.cell
+                      ? tNow('study.o', { p0: c.params.cell })
+                      : null,
+                    c.params?.range
+                      ? tNow('study.vung', { p0: c.params.range })
+                      : null,
+                    c.params?.ySplit
+                      ? tNow('study.coDinhHang', { p0: c.params.ySplit })
+                      : null,
+                    c.type.includes('chart') ? tNow('study.bieuDo') : null,
                   ]
                     .filter(Boolean)
                     .join(' · ');
@@ -415,9 +446,11 @@ const PracticeTaskContent: React.FC<Props> = ({
                         {/* Thân tiêu chí */}
                         <View style={styles.criterionBody}>
                           <Text style={styles.criterionSummary}>
-                            Yêu cầu {idx + 1}:{' '}
+                            {tNow('study.yeuCau2')} {idx + 1}:{' '}
                             {inst?.summary ||
-                              `Thực hiện kiểm tra ${PRACTICE_CRITERIA_LABELS[c.type] || c.type}`}
+                              tNow('study.thucHienKiemTra', {
+                                p0: PRACTICE_CRITERIA_LABELS[c.type] || c.type,
+                              })}
                           </Text>
 
                           <View style={styles.criterionMetaRow}>
@@ -439,10 +472,10 @@ const PracticeTaskContent: React.FC<Props> = ({
                                 onClick={() => setActiveTab('fix')}
                                 {...asButton(
                                   () => setActiveTab('fix'),
-                                  'Xem hướng dẫn sửa lỗi cho yêu cầu này',
+                                  tNow('study.xemHuongDanSuaLoi'),
                                 )}>
                                 <Text style={styles.goFixBtnText}>
-                                  Xem hướng dẫn sửa →
+                                  {tNow('study.xemHuongDanSua')}
                                 </Text>
                               </View>
                             </View>
@@ -465,7 +498,9 @@ const PracticeTaskContent: React.FC<Props> = ({
                                   ? 'var(--color-success)'
                                   : 'var(--color-error)',
                               }}>
-                              {isPassed ? '✓ Đạt' : '✕ Chưa đạt'}
+                              {isPassed
+                                ? tNow('study.dat')
+                                : tNow('study.chuaDat')}
                             </Text>
                           </View>
                         )}
@@ -481,8 +516,7 @@ const PracticeTaskContent: React.FC<Props> = ({
           {activeTab === 'fix' && (
             <View style={styles.fixContainer}>
               <Text style={styles.fixIntroText}>
-                {failedCriteriaList.length} yêu cầu chưa đạt ở lần nộp gần nhất.
-                Làm theo từng bước bên dưới rồi nộp lại file bài làm.
+                {failedCriteriaList.length} {tNow('study.yeuCauChuaDatO')}
               </Text>
 
               {failedCriteriaList.map(item => {
@@ -495,16 +529,14 @@ const PracticeTaskContent: React.FC<Props> = ({
                       .split(/(?=Bước\s+\d+:?)/gi)
                       .map(s => s.trim())
                       .filter(Boolean)
-                  : [
-                      'Xem lại yêu cầu và thực hiện lại các thao tác theo đúng chuẩn MOS.',
-                    ];
+                  : [tNow('study.xemLaiYeuCauVa')];
                 const isChart = c.type.includes('chart');
 
                 return (
                   <View key={c._id || item.index} style={styles.fixCard}>
                     <View style={styles.fixCardHeader}>
                       <Text style={styles.fixCardTitle}>
-                        Yêu cầu {item.index + 1} ·{' '}
+                        {tNow('study.yeuCau2')} {item.index + 1} ·{' '}
                         {PRACTICE_CRITERIA_LABELS[c.type] || c.type}
                       </Text>
                       <View
@@ -517,14 +549,16 @@ const PracticeTaskContent: React.FC<Props> = ({
                             ...styles.criterionStatusBadgeText,
                             color: 'var(--color-error)',
                           }}>
-                          ✕ Chưa đạt
+                          {tNow('study.chuaDat')}
                         </Text>
                       </View>
                     </View>
 
                     <Text style={styles.fixSummaryText}>
                       {inst?.summary ||
-                        `Yêu cầu kiểm tra ${PRACTICE_CRITERIA_LABELS[c.type]}`}
+                        tNow('study.yeuCauKiemTra', {
+                          p0: PRACTICE_CRITERIA_LABELS[c.type],
+                        })}
                     </Text>
 
                     <View style={styles.fixStepList}>
@@ -532,7 +566,7 @@ const PracticeTaskContent: React.FC<Props> = ({
                         <Text key={sIdx} style={styles.fixStepText}>
                           {st.startsWith('Bước')
                             ? st
-                            : `Bước ${sIdx + 1}: ${st}`}
+                            : tNow('study.buoc2', { p0: sIdx + 1, p1: st })}
                         </Text>
                       ))}
                     </View>
@@ -543,10 +577,10 @@ const PracticeTaskContent: React.FC<Props> = ({
                         onClick={() => setActiveTab('task')}
                         {...asButton(
                           () => setActiveTab('task'),
-                          'Xem lại đề bài & nhiệm vụ',
+                          tNow('study.xemLaiDeBaiNhiem'),
                         )}>
                         <Text style={styles.goFixBtnText}>
-                          ← Xem lại đề bài &amp; nhiệm vụ
+                          {tNow('study.xemLaiDeBaiAmp')}
                         </Text>
                       </View>
                     </View>
@@ -560,8 +594,7 @@ const PracticeTaskContent: React.FC<Props> = ({
                     ...typography.caption,
                     color: 'var(--color-text-muted)',
                   }}>
-                  Hướng dẫn soạn sẵn theo từng loại tiêu chí. Yêu cầu đã đạt
-                  không hiện ở đây.
+                  {tNow('study.huongDanSoanSanTheo')}
                 </Text>
               </View>
             </View>
@@ -570,7 +603,9 @@ const PracticeTaskContent: React.FC<Props> = ({
           {/* Thảo luận khi làm bài thường */}
           {!isMockExam && (
             <View style={styles.discussionBox}>
-              <Text style={styles.discussionTitle}>Thảo luận</Text>
+              <Text style={styles.discussionTitle}>
+                {tNow('study.thaoLuan')}
+              </Text>
               <CommentSection postId={taskId} type="PracticeTask" inline />
             </View>
           )}
@@ -582,7 +617,9 @@ const PracticeTaskContent: React.FC<Props> = ({
             {/* Điểm số lần nộp gần nhất */}
             {isGraded && currentResult && (
               <View style={styles.scoreSection}>
-                <Text style={styles.scoreLabel}>Kết quả lần nộp gần nhất</Text>
+                <Text style={styles.scoreLabel}>
+                  {tNow('study.ketQuaLanNopGan')}
+                </Text>
                 <View style={styles.scoreRow}>
                   <View
                     style={{
@@ -607,14 +644,22 @@ const PracticeTaskContent: React.FC<Props> = ({
                           ? 'var(--color-success)'
                           : 'var(--color-error)',
                       }}>
-                      {currentResult.isPass ? '✓ Đạt' : '✕ Chưa đạt (cần ≥ 8)'}
+                      {currentResult.isPass
+                        ? tNow('study.dat')
+                        : tNow('study.chuaDatCan8')}
                     </Text>
                   </View>
                 </View>
                 <Text style={styles.scoreNoteText}>
                   {currentResult.isPass
-                    ? `${passedCriteriaCount}/${criteria.length} yêu cầu đạt. Đã mở khóa nội dung tiếp theo trong khóa học.`
-                    : `${passedCriteriaCount}/${criteria.length} yêu cầu đạt. Cần tối thiểu 8 điểm để qua bài — xem tab Hướng dẫn sửa lỗi rồi nộp lại.`}
+                    ? tNow('study.yeuCauDatDaMo', {
+                        p0: passedCriteriaCount,
+                        p1: criteria.length,
+                      })
+                    : tNow('study.yeuCauDatCanToi', {
+                        p0: passedCriteriaCount,
+                        p1: criteria.length,
+                      })}
                 </Text>
               </View>
             )}
@@ -636,10 +681,11 @@ const PracticeTaskContent: React.FC<Props> = ({
               </View>
               <View style={styles.uploadTitleCol}>
                 <Text style={styles.uploadTitleText}>
-                  Nộp bài làm {task.subject}
+                  {tNow('study.nopBaiLam')} {task.subject}
                 </Text>
                 <Text style={styles.uploadHintText}>
-                  File {accept}, tối đa 20MB
+                  File {accept}
+                  {tNow('study.toiDa20mb')}
                 </Text>
               </View>
             </View>
@@ -656,7 +702,7 @@ const PracticeTaskContent: React.FC<Props> = ({
                     borderRadius: 8,
                     fontWeight: 500,
                   }}>
-                  Tải file đề gốc
+                  {tNow('study.taiFileDeGoc')}
                 </Button>
                 <Upload {...uploadProps}>
                   <Button
@@ -671,10 +717,10 @@ const PracticeTaskContent: React.FC<Props> = ({
                       backgroundColor: 'var(--color-vhu-primary)',
                     }}>
                     {isSubmitting
-                      ? 'Đang chấm bài…'
+                      ? tNow('study.dangChamBai')
                       : isGraded
-                        ? `Nộp lại (${accept})`
-                        : `Nộp bài làm (${accept})`}
+                        ? tNow('study.nopLai', { p0: accept })
+                        : tNow('study.nopBaiLam2', { p0: accept })}
                   </Button>
                 </Upload>
               </View>
@@ -696,12 +742,14 @@ const PracticeTaskContent: React.FC<Props> = ({
                     : 'var(--color-text-body)',
                 }}>
                 {isSubmitting
-                  ? '◌ Đã tải lên. Hệ thống đang chấm điểm, thường mất vài giây.'
+                  ? tNow('study.daTaiLenHeThong')
                   : isMockExam
-                    ? '○ Chưa nộp bài này. Kết quả của từng bài chỉ hiện sau khi nộp bài thi.'
+                    ? tNow('study.chuaNopBaiNayKet')
                     : isGraded
-                      ? 'ℹ Nộp lại bất kỳ lúc nào — mỗi lần nộp được chấm và lưu vào lịch sử.'
-                      : `ℹ ${criteria.length} yêu cầu chấm điểm · cần đạt tối thiểu 8/10 để qua bài.`}
+                      ? tNow('study.nopLaiBatKyLuc')
+                      : tNow('study.yeuCauChamDiemCan', {
+                          p0: criteria.length,
+                        })}
               </Text>
             </View>
           </View>
@@ -710,7 +758,8 @@ const PracticeTaskContent: React.FC<Props> = ({
           {!isMockExam && submissions && submissions.length > 0 && (
             <View style={styles.historyCard}>
               <View style={styles.historyHeader}>
-                Lịch sử nộp bài ({submissions.length} lần)
+                {tNow('study.lichSuNopBai')}
+                {submissions.length} {tNow('study.lan')}
               </View>
               {submissions.map((s, idx) => {
                 const sScore = toScore10(s.totalScore, s.maxScore);
@@ -718,7 +767,7 @@ const PracticeTaskContent: React.FC<Props> = ({
                 return (
                   <View key={s._id} style={styles.historyRow}>
                     <Text style={styles.historyAttemptLabel}>
-                      Lần {submissions.length - idx}
+                      {tNow('study.lan2')} {submissions.length - idx}
                     </Text>
                     <Text style={styles.historyScoreText}>{sScore}/10</Text>
                     <View
@@ -735,7 +784,7 @@ const PracticeTaskContent: React.FC<Props> = ({
                             ? 'var(--color-success)'
                             : 'var(--color-error)',
                         }}>
-                        {sPass ? '✓ Đạt' : '✕ Chưa đạt'}
+                        {sPass ? tNow('study.dat') : tNow('study.chuaDat')}
                       </Text>
                     </View>
                     <Text style={styles.historyTimeText}>
@@ -762,7 +811,7 @@ const PracticeTaskContent: React.FC<Props> = ({
                 borderRadius: 8,
                 fontWeight: 500,
               }}>
-              Tải đề gốc
+              {tNow('study.taiDeGoc')}
             </Button>
           </View>
           <View style={{ flex: 1.4 }}>
@@ -778,7 +827,9 @@ const PracticeTaskContent: React.FC<Props> = ({
                   fontWeight: 500,
                   backgroundColor: 'var(--color-vhu-primary)',
                 }}>
-                {isSubmitting ? 'Đang chấm…' : `Nộp bài (${accept})`}
+                {isSubmitting
+                  ? tNow('study.dangCham2')
+                  : tNow('study.nopBai2', { p0: accept })}
               </Button>
             </Upload>
           </View>
@@ -803,7 +854,9 @@ export const ResultItemRow: React.FC<{
       />
     )}
     <View style={{ flex: 1, minWidth: 0, flexDirection: 'column' }}>
-      <Text style={styles.resultItemTitle}>Yêu cầu {index + 1}</Text>
+      <Text style={styles.resultItemTitle}>
+        {tNow('study.yeuCau2')} {index + 1}
+      </Text>
       {!item.passed && item.instruction && (
         <Text style={styles.resultItemInstruction}>{item.instruction}</Text>
       )}

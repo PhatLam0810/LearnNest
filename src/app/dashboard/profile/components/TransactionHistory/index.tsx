@@ -12,43 +12,58 @@ import {
 } from '@/modules/premium/redux/RTKQuery';
 import { PremiumOrder } from '@/modules/premium/redux/types';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 // Khớp ORDER_PENDING_MINUTES ở BE (premium.constants.ts) - chỉ để hiển thị,
 // BE là nơi quyết định thật.
 const ORDER_PENDING_MINUTES = 5;
 
 const PLAN_LABEL: Record<string, string> = {
-  month: 'Premium 1 tháng',
-  year: 'Premium 1 năm',
-  admin: 'Premium do quản trị cấp',
+  get month() {
+    return tNow('page.premium1Thang');
+  },
+  get year() {
+    return tNow('page.premium1Nam');
+  },
+  get admin() {
+    return tNow('page.premiumDoQuanTriCap');
+  },
 };
 const METHOD_LABEL: Record<PremiumOrder['method'], string> = {
-  bank: 'Chuyển khoản QR',
-  vnpay: 'VNPay (cũ)',
-  code: 'Mã kích hoạt',
-  admin: 'Quản trị cấp',
+  get bank() {
+    return tNow('page.chuyenKhoanQr');
+  },
+  get vnpay() {
+    return tNow('page.vnpayCu');
+  },
+  get code() {
+    return tNow('page.maKichHoat');
+  },
+  get admin() {
+    return tNow('page.quanTriCap');
+  },
 };
 const STATUS: Record<
   PremiumOrder['status'],
   { label: string; color: string; bg: string }
 > = {
   paid: {
-    label: 'Thành công',
+    label: tNow('page.thanhCong'),
     color: 'var(--color-success)',
     bg: 'var(--color-success-bg)',
   },
   pending: {
-    label: 'Chờ thanh toán',
+    label: tNow('page.choThanhToan'),
     color: 'var(--color-warning)',
     bg: 'var(--color-warning-bg)',
   },
   failed: {
-    label: 'Thất bại',
+    label: tNow('page.thatBai'),
     color: 'var(--color-error)',
     bg: 'var(--color-error-bg)',
   },
   cancelled: {
-    label: 'Đã hủy',
+    label: tNow('page.daHuy'),
     color: 'var(--color-text-muted)',
     bg: 'var(--color-surface-subtle)',
   },
@@ -67,18 +82,18 @@ const TransactionHistory = () => {
   const handleCancel = async (txnRef: string) => {
     try {
       await cancelOrder({ txnRef }).unwrap();
-      messageApi.success('Đã hủy đơn, bạn có thể mua lại ngay');
+      messageApi.success(tNow('page.daHuyDonBanCo'));
     } catch (e) {
       messageApi.error(
         (e as { data?: { message?: string } })?.data?.message ||
-          'Không hủy được đơn, thử lại sau',
+          tNow('page.khongHuyDuocDonThu'),
       );
     }
   };
 
   const columns: TableProps<PremiumOrder>['columns'] = [
     {
-      title: 'Mã đơn',
+      title: tNow('page.maDon2'),
       key: 'txnRef',
       render: (_, r) => (
         <Text style={styles.subTitle} numberOfLines={1}>
@@ -87,31 +102,33 @@ const TransactionHistory = () => {
       ),
     },
     {
-      title: 'Gói',
+      title: tNow('page.goi'),
       key: 'plan',
       render: (_, r) => (
         <Text style={styles.subTitle}>{PLAN_LABEL[r.plan] || r.plan}</Text>
       ),
     },
     {
-      title: 'Số tiền',
+      title: tNow('page.soTien'),
       key: 'amount',
       align: 'right',
       render: (_, r) => (
         <Text style={styles.subTitle}>
-          {r.amount ? `${r.amount.toLocaleString('vi-VN')} ₫` : 'Miễn phí'}
+          {r.amount
+            ? `${r.amount.toLocaleString('vi-VN')} ₫`
+            : tNow('page.mienPhi')}
         </Text>
       ),
     },
     {
-      title: 'Hình thức',
+      title: tNow('page.hinhThuc'),
       key: 'method',
       render: (_, r) => (
         <Text style={styles.subTitle}>{METHOD_LABEL[r.method]}</Text>
       ),
     },
     {
-      title: 'Ngày tạo',
+      title: tNow('page.ngayTao'),
       key: 'createdAt',
       render: (_, r) => (
         <Text style={styles.subTitle}>
@@ -120,7 +137,7 @@ const TransactionHistory = () => {
       ),
     },
     {
-      title: 'Hạn đến',
+      title: tNow('page.hanDen'),
       key: 'premiumUntil',
       render: (_, r) => (
         <Text style={styles.subTitle}>
@@ -129,7 +146,7 @@ const TransactionHistory = () => {
       ),
     },
     {
-      title: 'Trạng thái',
+      title: tNow('page.trangThai'),
       key: 'status',
       render: (_, r) => {
         const s = STATUS[r.status];
@@ -147,8 +164,8 @@ const TransactionHistory = () => {
   if (isError) {
     return (
       <View style={styles.errorPanel}>
-        <Text style={styles.subTitle}>Không tải được lịch sử đơn Premium.</Text>
-        <AppButton onClick={() => refetch()}>Thử lại</AppButton>
+        <Text style={styles.subTitle}>{tNow('page.khongTaiDuocLichSu')}</Text>
+        <AppButton onClick={() => refetch()}>{tNow('page.thuLai')}</AppButton>
       </View>
     );
   }
@@ -156,12 +173,12 @@ const TransactionHistory = () => {
   return (
     <View style={styles.container}>
       <Text role="heading" aria-level={2} style={styles.title}>
-        Lịch sử đơn Premium
+        {tNow('page.lichSuDonPremium')}
       </Text>
       {pendingOrders.length > 0 && (
         <View style={styles.pendingSection}>
           <Text role="heading" aria-level={3} style={styles.pendingTitle}>
-            Đơn chờ thanh toán
+            {tNow('page.donChoThanhToan')}
           </Text>
           {pendingOrders.map(o => {
             const expired =
@@ -176,8 +193,8 @@ const TransactionHistory = () => {
                   </Text>
                   <Text style={styles.emptyText}>
                     {expired
-                      ? 'Đã quá 5 phút - có thể mua đơn mới, hoặc hủy đơn này.'
-                      : 'Đang chờ chuyển khoản. Muốn mua đơn khác thì hủy đơn này trước.'}
+                      ? tNow('page.daQua5PhutCo')
+                      : tNow('page.dangChoChuyenKhoanMuon')}
                   </Text>
                 </View>
                 <AppButton
@@ -185,7 +202,7 @@ const TransactionHistory = () => {
                   danger
                   loading={cancelling}
                   onClick={() => handleCancel(o.txnRef)}>
-                  Hủy đơn
+                  {tNow('page.huyDon')}
                 </AppButton>
               </View>
             );
@@ -203,12 +220,12 @@ const TransactionHistory = () => {
           emptyText: (
             <View style={styles.empty}>
               <Text style={styles.emptyText}>
-                Bạn chưa có đơn mua Premium nào.
+                {tNow('page.banChuaCoDonMua')}
               </Text>
               <AppButton
                 type="primary"
                 onClick={() => router.push('/dashboard/premium')}>
-                Xem các gói Premium
+                {tNow('page.xemCacGoiPremium')}
               </AppButton>
             </View>
           ),

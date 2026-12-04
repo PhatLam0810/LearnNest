@@ -9,6 +9,7 @@ import { messageApi } from '@hooks';
 import { dashboardQuery } from '~mdDashboard/redux';
 import { CourseRatingUser } from '~mdDashboard/redux/RTKQuery/types';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 interface CourseRatingSectionProps {
   lessonId?: string;
@@ -57,7 +58,7 @@ const CourseRatingSection: React.FC<CourseRatingSectionProps> = ({
 
   const handleSubmit = async () => {
     if (!stars) {
-      messageApi.error('Vui lòng chọn số sao');
+      messageApi.error(tNow('comp.vuiLongChonSoSao'));
       return;
     }
     try {
@@ -66,13 +67,13 @@ const CourseRatingSection: React.FC<CourseRatingSectionProps> = ({
         stars,
         comment: comment.trim() || undefined,
       }).unwrap();
-      messageApi.success('Cảm ơn bạn đã đánh giá khóa học!');
+      messageApi.success(tNow('comp.camOnBanDaDanh'));
       // getCourseRating đã providesTags/invalidatesTags CourseRating - không
       // cần tự refetch(), chỉ getCourseRatings (mutation, danh sách phân
       // trang) mới cần tự gọi lại vì mutation không nằm trong cơ chế tag.
       fetchRatings({ lessonId, pageNum: 1, pageSize: 10 });
     } catch (e: any) {
-      messageApi.error(e?.data?.message || 'Không gửi được đánh giá');
+      messageApi.error(e?.data?.message || tNow('comp.khongGuiDuocDanhGia'));
     }
   };
 
@@ -80,14 +81,17 @@ const CourseRatingSection: React.FC<CourseRatingSectionProps> = ({
     <View style={styles.wrapper}>
       <View style={styles.formCard}>
         <Text style={styles.formTitle}>
-          {data?.myRating ? 'Sửa đánh giá của bạn' : 'Đánh giá của bạn'}
+          {data?.myRating
+            ? tNow('comp.suaDanhGiaCuaBan')
+            : tNow('comp.danhGiaCuaBan')}
         </Text>
-        <Text style={styles.formHint}>
-          Chọn số sao rồi viết nhận xét (không bắt buộc)
-        </Text>
+        <Text style={styles.formHint}>{tNow('comp.chonSoSaoRoiViet')}</Text>
         <View
           style={styles.starsRow}
-          {...({ role: 'radiogroup', 'aria-label': 'Chọn số sao' } as object)}>
+          {...({
+            role: 'radiogroup',
+            'aria-label': tNow('comp.chonSoSao'),
+          } as object)}>
           {[1, 2, 3, 4, 5].map(n => (
             <Text
               key={n}
@@ -110,7 +114,7 @@ const CourseRatingSection: React.FC<CourseRatingSectionProps> = ({
         <AppInput
           type="TextArea"
           autoSize={{ minRows: 3, maxRows: 5 }}
-          placeholder="Khóa học giúp bạn được gì? Điều gì nên cải thiện?"
+          placeholder={tNow('comp.khoaHocGiupBanDuoc')}
           value={comment}
           onChange={e => setComment(e.target.value)}
         />
@@ -119,15 +123,17 @@ const CourseRatingSection: React.FC<CourseRatingSectionProps> = ({
           style={styles.submitButton}
           loading={submitting}
           onClick={handleSubmit}>
-          Gửi đánh giá
+          {tNow('comp.guiDanhGia')}
         </AppButton>
       </View>
 
       <View style={styles.summaryCard}>
         <View style={styles.summaryHeaderRow}>
-          <Text style={styles.title}>Đánh giá khóa học</Text>
+          <Text style={styles.title}>{tNow('comp.danhGiaKhoaHoc')}</Text>
           {ratingCount > 0 && (
-            <Text style={styles.countLabel}>{ratingCount} đánh giá</Text>
+            <Text style={styles.countLabel}>
+              {ratingCount} {tNow('comp.danhGia')}
+            </Text>
           )}
         </View>
 
@@ -143,7 +149,9 @@ const CourseRatingSection: React.FC<CourseRatingSectionProps> = ({
                 ),
               )}
             </View>
-            <Text style={styles.countLabel}>{ratingCount} đánh giá</Text>
+            <Text style={styles.countLabel}>
+              {ratingCount} {tNow('comp.danhGia')}
+            </Text>
           </View>
 
           {ratingCount > 0 && breakdown && (
@@ -174,14 +182,14 @@ const CourseRatingSection: React.FC<CourseRatingSectionProps> = ({
       {ratingsError && (
         <View style={{ ...styles.stateBox, ...styles.errorBox }}>
           <Text style={styles.errorText}>
-            Không tải được danh sách đánh giá.
+            {tNow('comp.khongTaiDuocDanhSach')}
           </Text>
           <AppButton
             style={{ width: 'auto', height: 40 }}
             onClick={() =>
               fetchRatings({ lessonId, pageNum: 1, pageSize: 10 })
             }>
-            Thử lại
+            {tNow('comp.thuLai')}
           </AppButton>
         </View>
       )}
@@ -190,7 +198,7 @@ const CourseRatingSection: React.FC<CourseRatingSectionProps> = ({
         (ratingsData?.items?.length ?? 0) === 0 && (
           <View style={styles.stateBox}>
             <Text style={styles.emptyText}>
-              Chưa có nhận xét nào. Hãy là người đầu tiên đánh giá khóa học này.
+              {tNow('comp.chuaCoNhanXetNao')}
             </Text>
           </View>
         )}
@@ -212,7 +220,7 @@ const CourseRatingSection: React.FC<CourseRatingSectionProps> = ({
                   />
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.reviewName} numberOfLines={1}>
-                      {user?.fullName || 'Học viên'}
+                      {user?.fullName || tNow('comp.hocVien')}
                     </Text>
                     <View style={styles.reviewStarsRow}>
                       {[1, 2, 3, 4, 5].map(n =>

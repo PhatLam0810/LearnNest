@@ -8,6 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { tNow } from '@/i18n';
 
 type ScoreTrendChartProps = {
   data: { idx: number; label: string; score: number }[];
@@ -19,7 +20,7 @@ const ScoreTrendChart: React.FC<ScoreTrendChartProps> = ({ data }) => (
       <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
       <XAxis dataKey="label" fontSize={12} />
       <YAxis domain={[0, 10]} fontSize={12} />
-      <Tooltip formatter={(v: number) => [`${v}/10`, 'Điểm']} />
+      <Tooltip formatter={(v: number) => [`${v}/10`, tNow('misc.diem')]} />
       <Line
         type="monotone"
         dataKey="score"

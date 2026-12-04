@@ -6,6 +6,7 @@ import { useAppSelector } from '@redux';
 import FeedbackFormModal from './FeedbackFormModal';
 import styles from './styles';
 
+import { tNow } from '@/i18n';
 const FeedbackWidget: React.FC = () => {
   const pathname = usePathname();
   const { userProfile } =
@@ -22,7 +23,7 @@ const FeedbackWidget: React.FC = () => {
     <View style={styles.wrapper}>
       <TouchableOpacity style={styles.fab}>
         <View onClick={() => setOpen(true)}>
-          <Text style={styles.fabText}>💬 Gửi phản hồi</Text>
+          <Text style={styles.fabText}>{tNow('ui.sendFeedback')}</Text>
         </View>
       </TouchableOpacity>
 

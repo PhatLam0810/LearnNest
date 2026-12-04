@@ -14,6 +14,7 @@ import CurriculumRail, {
   CurriculumRailSkeleton,
 } from '~mdDashboard/components/CurriculumRail';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 type Props = { lessonId: string };
 
@@ -122,7 +123,7 @@ const PracticeCourseDetailPage: React.FC<Props> = ({ lessonId }) => {
       <View style={[styles.container, isMobile && styles.containerMobile]}>
         <View style={styles.errorBox}>
           <Text style={styles.errorText}>
-            Không tải được khóa thực hành. Vui lòng thử lại.
+            {tNow('misc.khongTaiDuocKhoaThuc')}
           </Text>
           <Button
             type="primary"
@@ -130,7 +131,7 @@ const PracticeCourseDetailPage: React.FC<Props> = ({ lessonId }) => {
               if (isLessonError) refetchLesson();
               if (isTasksError) refetchTasks();
             }}>
-            Thử lại
+            {tNow('misc.thuLai')}
           </Button>
         </View>
       </View>
@@ -143,10 +144,10 @@ const PracticeCourseDetailPage: React.FC<Props> = ({ lessonId }) => {
         <View style={styles.stateBox}>
           <Text style={styles.emptyText}>
             {lessonDetail
-              ? 'Khóa thực hành này chưa có bài tập nào.'
-              : 'Không tìm thấy khóa thực hành.'}
+              ? tNow('misc.khoaThucHanhNayChua')
+              : tNow('misc.khongTimThayKhoaThuc')}
           </Text>
-          <Button onClick={goBack}>Quay lại</Button>
+          <Button onClick={goBack}>{tNow('misc.quayLai')}</Button>
         </View>
       </View>
     );
@@ -156,7 +157,7 @@ const PracticeCourseDetailPage: React.FC<Props> = ({ lessonId }) => {
     <View style={[styles.container, isMobile && styles.containerMobile]}>
       <button type="button" style={styles.backBar} onClick={goBack}>
         <LeftOutlined style={styles.backBarIcon} />
-        <Text style={styles.backBarText}>Quay lại</Text>
+        <Text style={styles.backBarText}>{tNow('misc.quayLai')}</Text>
       </button>
 
       <View style={styles.titleRow}>
@@ -175,7 +176,7 @@ const PracticeCourseDetailPage: React.FC<Props> = ({ lessonId }) => {
           ) : (
             <View style={styles.stateBox}>
               <Text style={styles.emptyText}>
-                Hoàn thành nội dung trước đó trong khóa học để mở bài tập.
+                {tNow('misc.hoanThanhNoiDungTruoc')}
               </Text>
             </View>
           )}

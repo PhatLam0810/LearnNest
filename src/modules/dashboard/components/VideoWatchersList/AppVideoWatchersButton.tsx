@@ -4,6 +4,7 @@
 import React from 'react';
 import { Button, Tooltip } from 'antd';
 import { EyeOutlined } from '@components/AppIcon';
+import { tNow } from '@/i18n';
 
 interface AppVideoWatchersButtonProps {
   subLessonId: string;
@@ -19,12 +20,12 @@ const AppVideoWatchersButton: React.FC<AppVideoWatchersButtonProps> = ({
   onClick,
 }) => {
   return (
-    <Tooltip title="Xem danh sách người đã học bài này">
+    <Tooltip title={tNow('study.xemDanhSachNguoiDa')}>
       <Button
         type="text"
         icon={<EyeOutlined />}
         size="middle"
-        aria-label="Xem danh sách người đã học bài này"
+        aria-label={tNow('study.xemDanhSachNguoiDa')}
         onClick={onClick}
         disabled={disabled}
         style={{

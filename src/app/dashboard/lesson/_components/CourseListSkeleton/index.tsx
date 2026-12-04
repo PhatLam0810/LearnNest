@@ -4,6 +4,7 @@ import React from 'react';
 import { View } from 'react-native-web';
 import { useResponsive } from '@/styles/responsive';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 export const CourseListSkeleton: React.FC = () => {
   const { isMobile, isTablet } = useResponsive();
@@ -11,7 +12,9 @@ export const CourseListSkeleton: React.FC = () => {
   const items = [1, 2, 3, 4, 5, 6, 7, 8];
 
   return (
-    <View style={styles.container} aria-label="Đang tải danh sách khóa học">
+    <View
+      style={styles.container}
+      aria-label={tNow('page.dangTaiDanhSachKhoa')}>
       {items.map(key => (
         <View
           key={key}

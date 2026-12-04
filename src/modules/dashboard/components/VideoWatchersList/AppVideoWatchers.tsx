@@ -13,6 +13,7 @@ import { adminQuery } from '~mdAdmin/redux';
 import { ReminderHistory } from '~mdAdmin/components';
 import { UserAvatar } from '@components';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 interface WatcherItem {
   _id: string;
@@ -110,7 +111,7 @@ const AppVideoWatchers: React.FC<AppVideoWatchersProps> = ({
     if (item.fullName) return item.fullName;
     if (item.username) return item.username;
     if (item.email) return item.email.split('@')[0];
-    return `Người dùng ${item.userId?.slice(-6) || ''}`;
+    return tNow('study.nguoiDung', { p0: item.userId?.slice(-6) || '' });
   }, []);
 
   const formatDate = useCallback((dateString: string): string => {
@@ -130,7 +131,7 @@ const AppVideoWatchers: React.FC<AppVideoWatchersProps> = ({
 
   const fetchWatchers = useCallback(async () => {
     if (!subLessonId) {
-      message.warning('Thiếu ID video');
+      message.warning(tNow('study.thieuIdVideo'));
       return;
     }
 
@@ -181,9 +182,7 @@ const AppVideoWatchers: React.FC<AppVideoWatchersProps> = ({
       });
     } catch (error: any) {
       console.error('Fetch error:', error);
-      message.error(
-        error?.data?.message || 'Không tải được danh sách, thử lại sau',
-      );
+      message.error(error?.data?.message || tNow('study.khongTaiDuocDanhSach'));
       setWatchers([]);
     } finally {
       setLoading(false);
@@ -221,20 +220,18 @@ const AppVideoWatchers: React.FC<AppVideoWatchersProps> = ({
     try {
       const res = await remindNotWatched({ lessonId, subLessonId }).unwrap();
       if (res.totalEligible === 0) {
-        message.info(
-          'Hiện không có ai cần nhắc (đã xem hết hoặc mới nhắc gần đây)',
-        );
+        message.info(tNow('study.hienKhongCoAiCan'));
         return;
       }
       message.success(
-        `Đã nhắc ${res.sent}/${res.totalEligible} học viên chưa xem${
-          res.failed ? ` (${res.failed} gửi thất bại)` : ''
-        }`,
+        tNow('study.daNhacHocVienChua', {
+          p0: res.sent,
+          p1: res.totalEligible,
+          p2: res.failed ? tNow('study.failedN', { p0: res.failed }) : '',
+        }),
       );
     } catch (error: any) {
-      message.error(
-        error?.data?.message || 'Gửi nhắc nhở thất bại, thử lại sau',
-      );
+      message.error(error?.data?.message || tNow('study.guiNhacNhoThatBai'));
     }
   };
 
@@ -244,25 +241,25 @@ const AppVideoWatchers: React.FC<AppVideoWatchersProps> = ({
           tên video ở title của Modal rồi — chỉ hiện số lượng ở đây, tránh
           lặp lại tên video 2 lần. */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Người đã xem</Text>
+        <Text style={styles.headerTitle}>{tNow('study.nguoiDaXem')}</Text>
         <View style={styles.headerActions}>
           <Tag color="green" style={styles.countTag}>
-            {pagination.completedCount} đã xem xong
+            {pagination.completedCount} {tNow('study.daXemXong')}
           </Tag>
           {pagination.total > pagination.completedCount && (
             <Tag color="default" style={styles.countTag}>
-              {pagination.total} đã mở
+              {pagination.total} {tNow('study.daMo')}
             </Tag>
           )}
           {lessonId && (
             <Popconfirm
-              title="Gửi email nhắc nhở?"
-              description="Sẽ gửi email THẬT tới toàn bộ học viên chưa xem xong video này. Không thể thu hồi sau khi gửi."
-              okText="Gửi"
-              cancelText="Huỷ"
+              title={tNow('study.guiEmailNhacNho')}
+              description={tNow('study.seGuiEmailThatToi')}
+              okText={tNow('study.gui')}
+              cancelText={tNow('study.huy')}
               onConfirm={handleRemindNotWatched}>
               <Button size="small" loading={isReminding}>
-                Nhắc người chưa xem
+                {tNow('study.nhacNguoiChuaXem')}
               </Button>
             </Popconfirm>
           )}
@@ -282,7 +279,7 @@ const AppVideoWatchers: React.FC<AppVideoWatchersProps> = ({
         <View style={styles.emptyWrap}>
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description="Chưa có ai xem bài học này"
+            description={tNow('study.chuaCoAiXemBai')}
           />
         </View>
       ) : (
@@ -315,7 +312,7 @@ const AppVideoWatchers: React.FC<AppVideoWatchersProps> = ({
                       </Text>
                       {isCurrentUser && (
                         <Tag color="blue" style={styles.meRow}>
-                          Bạn
+                          {tNow('study.ban')}
                         </Tag>
                       )}
                       {item.completed && (
@@ -323,7 +320,7 @@ const AppVideoWatchers: React.FC<AppVideoWatchersProps> = ({
                           color="success"
                           icon={<CheckCircleFilled />}
                           style={styles.doneTag}>
-                          Đã hoàn thành
+                          {tNow('study.daHoanThanh')}
                         </Tag>
                       )}
                     </View>
@@ -347,7 +344,7 @@ const AppVideoWatchers: React.FC<AppVideoWatchersProps> = ({
                     </View>
                     <View style={styles.metaRow}>
                       <Text style={styles.metaText}>
-                        Đã xem {watchedTimeStr} / {totalTimeStr}
+                        {tNow('study.daXem')} {watchedTimeStr} / {totalTimeStr}
                       </Text>
                       <Text style={styles.metaText}>
                         {formatDate(item.watchedAt)}

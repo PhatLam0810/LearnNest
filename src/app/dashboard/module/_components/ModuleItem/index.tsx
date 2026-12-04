@@ -3,6 +3,7 @@ import React from 'react';
 import { Card } from 'antd';
 import { Module } from '~mdDashboard/redux/saga/type';
 import './styles.scss';
+import { tNow } from '@/i18n';
 
 type ModuleItemProps = {
   data: Module;
@@ -22,7 +23,7 @@ const ModuleItem: React.FC<ModuleItemProps> = ({
         onClick={onClick}
         title={data.title}>
         <div key="Library" className="title">
-          Tổng số bài học:{' '}
+          {tNow('page.tongSoBaiHoc')}{' '}
           {data.libraries.length + (data.practiceTaskCount || 0)}
         </div>
       </Card>

@@ -1,4 +1,4 @@
-// Kiểu dữ liệu cho tính năng thực hành Word/Excel (MOS practice exam) —
+import { tNow } from '@/i18n'; // Kiểu dữ liệu cho tính năng thực hành Word/Excel (MOS practice exam) —
 // dùng chung giữa module admin (soạn đề) và module dashboard (học viên làm bài).
 
 export type PracticeSubject = 'Word' | 'Excel';
@@ -66,57 +66,154 @@ export type PracticeCriteriaType = (typeof PRACTICE_CRITERIA_TYPES)[number];
 
 // Nhãn tiếng Việt dễ hiểu cho admin chọn khi soạn đề.
 export const PRACTICE_CRITERIA_LABELS: Record<PracticeCriteriaType, string> = {
-  excel_cell_formula: 'Công thức trong ô',
-  excel_cell_number_format: 'Định dạng số của ô',
-  excel_freeze_panes: 'Cố định hàng/cột (Freeze Panes)',
-  excel_column_width: 'Độ rộng cột',
-  excel_cell_style: 'Định dạng chữ/căn lề của ô',
-  excel_cell_value: 'Giá trị trong ô',
-  word_line_spacing: 'Giãn dòng của đoạn văn',
-  word_margins: 'Lề trang',
-  word_paragraph_style: 'Kiểu chữ (Style) của đoạn văn',
-  word_find_replace_result: 'Nội dung tìm/thay thế trong văn bản',
-  word_table_structure: 'Cấu trúc bảng (số hàng/cột)',
-  word_bookmark_exists: 'Có Bookmark trong văn bản',
-  excel_wrap_text: 'Tự động ngắt dòng (Wrap Text)',
-  excel_table_name: 'Tên bảng (Table Name)',
-  excel_table_banded_rows: 'Tô bóng hàng xen kẽ (Banded Rows)',
+  get excel_cell_formula() {
+    return tNow('study.congThucTrongO');
+  },
+  get excel_cell_number_format() {
+    return tNow('study.dinhDangSoCuaO');
+  },
+  get excel_freeze_panes() {
+    return tNow('study.coDinhHangCotFreeze');
+  },
+  get excel_column_width() {
+    return tNow('study.doRongCot');
+  },
+  get excel_cell_style() {
+    return tNow('study.dinhDangChuCanLe');
+  },
+  get excel_cell_value() {
+    return tNow('study.giaTriTrongO');
+  },
+  get word_line_spacing() {
+    return tNow('study.gianDongCuaDoanVan');
+  },
+  get word_margins() {
+    return tNow('study.leTrang');
+  },
+  get word_paragraph_style() {
+    return tNow('study.kieuChuStyleCuaDoan');
+  },
+  get word_find_replace_result() {
+    return tNow('study.noiDungTimThayThe');
+  },
+  get word_table_structure() {
+    return tNow('study.cauTrucBangSoHang');
+  },
+  get word_bookmark_exists() {
+    return tNow('study.coBookmarkTrongVanBan');
+  },
+  get excel_wrap_text() {
+    return tNow('study.tuDongNgatDongWrap');
+  },
+  get excel_table_name() {
+    return tNow('study.tenBangTableName');
+  },
+  get excel_table_banded_rows() {
+    return tNow('study.toBongHangXenKe');
+  },
   excel_sparkline_exists: 'Sparkline',
-  excel_chart_title: 'Tiêu đề biểu đồ',
-  excel_chart_axis_title: 'Tiêu đề trục biểu đồ',
-  excel_chart_data_labels: 'Nhãn dữ liệu biểu đồ (Data Labels)',
-  excel_table_converted_to_range: 'Chuyển bảng thành vùng (Convert to Range)',
-  word_header_different_first_page: 'Header khác trang đầu',
-  word_symbol_inserted: 'Chèn ký hiệu (Symbol)',
-  word_table_cell_spacing: 'Khoảng cách giữa các ô trong bảng',
-  word_footnotes_to_endnotes: 'Chuyển chú thích cuối trang → cuối văn bản',
-  word_text_shadow_color: 'Hiệu ứng chữ (đổ bóng + màu)',
-  excel_named_range_exists: 'Vùng đặt tên (Named Range)',
-  excel_hyperlink: 'Hyperlink trong ô',
-  excel_row_height: 'Chiều cao hàng',
-  excel_sheet_tab_color: 'Màu tab sheet',
-  excel_merged_cells: 'Gộp ô (Merge Cells)',
-  excel_table_style_name: 'Kiểu bảng (Table Style)',
-  excel_print_area: 'Vùng in (Print Area)',
-  excel_fit_to_page: 'In vừa 1 trang (Fit to Page)',
-  excel_document_property: 'Thuộc tính tệp (Title/Category...)',
-  excel_chart_trendline: 'Đường xu hướng (Trendline)',
-  excel_chart_secondary_axis: 'Trục phụ (Secondary Axis)',
-  excel_smartart_text: 'Nội dung chữ trong SmartArt',
-  excel_smartart_alt_text: 'Alt Text của SmartArt',
-  excel_smartart_bevel: 'Hiệu ứng Bevel cho SmartArt',
-  word_highlight_color: 'Tô sáng (Highlight)',
-  word_paragraph_spacing: 'Khoảng cách đoạn văn (Before/After)',
-  word_table_caption: 'Alt Text của bảng',
-  word_table_cell_merged: 'Gộp ô trong bảng',
-  word_no_headers_footers: 'Xoá header/footer/watermark',
-  word_table_style_name: 'Kiểu bảng (Table Style)',
-  word_document_property: 'Thuộc tính tệp (Title/Category...)',
-  word_track_changes_resolved:
-    'Đã xử lý xong Track Changes (Accept/Reject All)',
-  word_smartart_text: 'Nội dung chữ trong SmartArt',
-  word_smartart_alt_text: 'Alt Text của SmartArt',
-  word_smartart_bevel: 'Hiệu ứng Bevel cho SmartArt',
+  get excel_chart_title() {
+    return tNow('study.tieuDeBieuDo');
+  },
+  get excel_chart_axis_title() {
+    return tNow('study.tieuDeTrucBieuDo');
+  },
+  get excel_chart_data_labels() {
+    return tNow('study.nhanDuLieuBieuDo');
+  },
+  get excel_table_converted_to_range() {
+    return tNow('study.chuyenBangThanhVungConvert');
+  },
+  get word_header_different_first_page() {
+    return tNow('study.headerKhacTrangDau');
+  },
+  get word_symbol_inserted() {
+    return tNow('study.chenKyHieuSymbol');
+  },
+  get word_table_cell_spacing() {
+    return tNow('study.khoangCachGiuaCacO');
+  },
+  get word_footnotes_to_endnotes() {
+    return tNow('study.chuyenChuThichCuoiTrang');
+  },
+  get word_text_shadow_color() {
+    return tNow('study.hieuUngChuDoBong');
+  },
+  get excel_named_range_exists() {
+    return tNow('study.vungDatTenNamedRange');
+  },
+  get excel_hyperlink() {
+    return tNow('study.hyperlinkTrongO');
+  },
+  get excel_row_height() {
+    return tNow('study.chieuCaoHang');
+  },
+  get excel_sheet_tab_color() {
+    return tNow('study.mauTabSheet');
+  },
+  get excel_merged_cells() {
+    return tNow('study.gopOMergeCells');
+  },
+  get excel_table_style_name() {
+    return tNow('study.kieuBangTableStyle');
+  },
+  get excel_print_area() {
+    return tNow('study.vungInPrintArea');
+  },
+  get excel_fit_to_page() {
+    return tNow('study.inVua1TrangFit');
+  },
+  get excel_document_property() {
+    return tNow('study.thuocTinhTepTitleCategory');
+  },
+  get excel_chart_trendline() {
+    return tNow('study.duongXuHuongTrendline');
+  },
+  get excel_chart_secondary_axis() {
+    return tNow('study.trucPhuSecondaryAxis');
+  },
+  get excel_smartart_text() {
+    return tNow('study.noiDungChuTrongSmartart');
+  },
+  get excel_smartart_alt_text() {
+    return tNow('study.altTextCuaSmartart');
+  },
+  get excel_smartart_bevel() {
+    return tNow('study.hieuUngBevelChoSmartart');
+  },
+  get word_highlight_color() {
+    return tNow('study.toSangHighlight');
+  },
+  get word_paragraph_spacing() {
+    return tNow('study.khoangCachDoanVanBefore');
+  },
+  get word_table_caption() {
+    return tNow('study.altTextCuaBang');
+  },
+  get word_table_cell_merged() {
+    return tNow('study.gopOTrongBang');
+  },
+  get word_no_headers_footers() {
+    return tNow('study.xoaHeaderFooterWatermark');
+  },
+  get word_table_style_name() {
+    return tNow('study.kieuBangTableStyle');
+  },
+  get word_document_property() {
+    return tNow('study.thuocTinhTepTitleCategory');
+  },
+  get word_track_changes_resolved() {
+    return tNow('study.daXuLyXongTrack');
+  },
+  get word_smartart_text() {
+    return tNow('study.noiDungChuTrongSmartart');
+  },
+  get word_smartart_alt_text() {
+    return tNow('study.altTextCuaSmartart');
+  },
+  get word_smartart_bevel() {
+    return tNow('study.hieuUngBevelChoSmartart');
+  },
 };
 
 export interface PracticeTask {

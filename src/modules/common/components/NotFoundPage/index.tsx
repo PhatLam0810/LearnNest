@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Image, Text, View } from 'react-native-web';
 import { useResponsive } from '@/styles/responsive';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 interface SuggestedLink {
   label: string;
@@ -12,9 +13,24 @@ interface SuggestedLink {
 }
 
 const suggestedLinks: SuggestedLink[] = [
-  { label: 'Khóa học của tôi', href: '/dashboard/my-courses' },
-  { label: 'Thực hành MOS', href: '/dashboard/practice' },
-  { label: 'Thư viện tài liệu', href: '/dashboard/library' },
+  {
+    get label() {
+      return tNow('misc.khoaHocCuaToi');
+    },
+    href: '/dashboard/my-courses',
+  },
+  {
+    get label() {
+      return tNow('misc.thucHanhMos');
+    },
+    href: '/dashboard/practice',
+  },
+  {
+    get label() {
+      return tNow('misc.thuVienTaiLieu');
+    },
+    href: '/dashboard/library',
+  },
 ];
 
 const NotFoundPage: React.FC = () => {
@@ -57,7 +73,9 @@ const NotFoundPage: React.FC = () => {
               isMobile && styles.headerHomeButtonMobile,
               isHeaderHomeHover && styles.headerHomeButtonHover,
             ]}>
-            <Text style={styles.headerHomeButtonText}>Về trang chủ</Text>
+            <Text style={styles.headerHomeButtonText}>
+              {tNow('misc.veTrangChu')}
+            </Text>
           </View>
         </Link>
       </View>
@@ -65,16 +83,14 @@ const NotFoundPage: React.FC = () => {
       <View style={styles.body}>
         <View style={[styles.grid, isMobile && styles.gridMobile]}>
           <View style={styles.leftCol}>
-            <Text style={styles.eyebrow}>Lỗi 404</Text>
+            <Text style={styles.eyebrow}>{tNow('misc.loi404')}</Text>
 
             <View style={styles.titleGroup}>
               <Text style={[styles.h1, isMobile && styles.h1Mobile]}>
-                Không tìm thấy trang bạn đang tìm
+                {tNow('misc.khongTimThayTrangBan')}
               </Text>
               <Text style={styles.description}>
-                Đường dẫn có thể đã thay đổi, hoặc bài học này không còn nằm
-                trong khóa học của bạn. Thử quay lại trang chủ hoặc tìm bằng tên
-                khóa học.
+                {tNow('misc.duongDanCoTheDa')}
               </Text>
             </View>
 
@@ -89,7 +105,9 @@ const NotFoundPage: React.FC = () => {
                     styles.primaryButton,
                     isPrimaryHover && styles.primaryButtonHover,
                   ]}>
-                  <Text style={styles.primaryButtonText}>Về trang chủ</Text>
+                  <Text style={styles.primaryButtonText}>
+                    {tNow('misc.veTrangChu')}
+                  </Text>
                 </View>
               </Link>
 
@@ -103,13 +121,17 @@ const NotFoundPage: React.FC = () => {
                     styles.secondaryButton,
                     isSecondaryHover && styles.secondaryButtonHover,
                   ]}>
-                  <Text style={styles.secondaryButtonText}>Xem khóa học</Text>
+                  <Text style={styles.secondaryButtonText}>
+                    {tNow('misc.xemKhoaHoc')}
+                  </Text>
                 </View>
               </Link>
             </View>
 
             <View style={styles.linksBlock}>
-              <Text style={styles.linksLabel}>Có thể bạn đang tìm</Text>
+              <Text style={styles.linksLabel}>
+                {tNow('misc.coTheBanDangTim')}
+              </Text>
               <View style={styles.linksList}>
                 {suggestedLinks.map(link => (
                   <Link
@@ -143,9 +165,7 @@ const NotFoundPage: React.FC = () => {
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.footerText}>
-          Cần hỗ trợ? Liên hệ info@vhu.edu.vn · Hotline 18001568
-        </Text>
+        <Text style={styles.footerText}>{tNow('misc.canHoTroLienHe')}</Text>
       </View>
     </View>
   );

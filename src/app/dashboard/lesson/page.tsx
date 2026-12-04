@@ -14,6 +14,7 @@ import { useSearchContext } from '@components/SearchContext';
 import { asButton } from '@/utils/asButton';
 import { BookOpenOutlined } from '@components/AppIcon';
 import CourseListSkeleton from './_components/CourseListSkeleton';
+import { tNow } from '@/i18n';
 
 const Page = () => {
   const router = useRouter();
@@ -71,19 +72,22 @@ const Page = () => {
     <View style={styles.container}>
       <MyClassCourses />
       <View style={styles.header}>
-        <Text style={styles.pageTitle}>Khóa Học</Text>
+        <Text style={styles.pageTitle}>{tNow('page.khoaHoc2')}</Text>
         <Text style={styles.pageSubtitle}>
-          {currentData?.totalRecords ?? listItem.length} khóa học có sẵn trên
-          LearnNest
+          {currentData?.totalRecords ?? listItem.length}{' '}
+          {tNow('page.khoaHocCoSanTren')}
         </Text>
       </View>
 
       <View
         style={styles.filterRow}
         role="tablist"
-        aria-label="Bộ lọc danh mục khóa học">
+        aria-label={tNow('page.boLocDanhMucKhoa')}>
         <View
-          {...asButton(() => setActiveFilter('all'), 'Xem tất cả khóa học')}
+          {...asButton(
+            () => setActiveFilter('all'),
+            tNow('page.xemTatCaKhoaHoc'),
+          )}
           onClick={() => setActiveFilter('all')}
           style={
             activeFilter === 'all' ? styles.filterPillActive : styles.filterPill
@@ -94,7 +98,7 @@ const Page = () => {
                 ? styles.filterPillTextActive
                 : styles.filterPillText
             }>
-            Tất cả
+            {tNow('page.tatCa')}
           </Text>
         </View>
         {categories?.map(cat => (
@@ -102,7 +106,7 @@ const Page = () => {
             key={cat._id}
             {...asButton(
               () => setActiveFilter(cat._id),
-              `Lọc khóa học theo danh mục ${cat.name}`,
+              tNow('page.locKhoaHocTheoDanh', { p0: cat.name }),
             )}
             onClick={() => setActiveFilter(cat._id)}
             style={
@@ -123,7 +127,7 @@ const Page = () => {
         <View
           {...asButton(
             () => setActiveFilter('in-progress'),
-            'Xem khóa học đang học',
+            tNow('page.xemKhoaHocDangHoc'),
           )}
           onClick={() => setActiveFilter('in-progress')}
           style={
@@ -137,7 +141,7 @@ const Page = () => {
                 ? styles.filterPillTextActive
                 : styles.filterPillText
             }>
-            Đang học
+            {tNow('page.dangHoc')}
           </Text>
         </View>
       </View>
@@ -147,7 +151,9 @@ const Page = () => {
         <CourseListSkeleton />
       ) : displayItems.length === 0 ? (
         /* Trạng thái 2: Empty State */
-        <View style={styles.emptyContainer} aria-label="Không có khóa học nào">
+        <View
+          style={styles.emptyContainer}
+          aria-label={tNow('page.khongCoKhoaHocNao')}>
           <View style={styles.emptyIconWrapper}>
             <BookOpenOutlined
               size={32}
@@ -155,20 +161,27 @@ const Page = () => {
               hoverMorph={false}
             />
           </View>
-          <Text style={styles.emptyTitle}>Chưa tìm thấy khóa học phù hợp</Text>
+          <Text style={styles.emptyTitle}>
+            {tNow('page.chuaTimThayKhoaHoc')}
+          </Text>
           <Text style={styles.emptyDesc}>
             {keyword
-              ? `Không có kết quả nào khớp với từ khóa "${keyword}". Hãy thử tìm kiếm bằng từ khóa khác hoặc đặt lại bộ lọc.`
+              ? tNow('page.khongCoKetQuaNao', { p0: keyword })
               : activeFilter === 'in-progress'
-                ? 'Bạn chưa tham gia khóa học nào. Hãy khám phá danh sách khóa học và bắt đầu học ngay hôm nay!'
-                : 'Hiện tại chưa có khóa học trong danh mục này. Vui lòng quay lại sau!'}
+                ? tNow('page.banChuaThamGiaKhoa')
+                : tNow('page.hienTaiChuaCoKhoa')}
           </Text>
           {(activeFilter !== 'all' || keyword) && (
             <View
               style={styles.emptyActionBtn}
-              {...asButton(() => setActiveFilter('all'), 'Xem tất cả khóa học')}
+              {...asButton(
+                () => setActiveFilter('all'),
+                tNow('page.xemTatCaKhoaHoc'),
+              )}
               onClick={() => setActiveFilter('all')}>
-              <Text style={styles.emptyActionText}>Xem tất cả khóa học</Text>
+              <Text style={styles.emptyActionText}>
+                {tNow('page.xemTatCaKhoaHoc')}
+              </Text>
             </View>
           )}
         </View>

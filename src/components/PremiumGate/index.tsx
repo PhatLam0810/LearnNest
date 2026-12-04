@@ -6,6 +6,7 @@ import { asButton } from '@/utils/asButton';
 import { usePremium } from '@/modules/premium/usePremium';
 import styles from './styles';
 
+import { tNow } from '@/i18n';
 type PremiumGateProps = {
   // Chỉ để hiển thị khóa; BE vẫn là nơi chặn thật.
   locked: boolean;
@@ -31,10 +32,7 @@ const PremiumGate: React.FC<PremiumGateProps> = ({
       </View>
       <View
         style={styles.overlay}
-        {...asButton(
-          () => openUpgrade(message),
-          'Nâng cấp Premium để mở khóa',
-        )}>
+        {...asButton(() => openUpgrade(message), tNow('ui.unlockPremium'))}>
         <View style={styles.badge}>
           <StarFilled size={12} color="currentColor" />
           <Text style={styles.badgeText}>Premium</Text>

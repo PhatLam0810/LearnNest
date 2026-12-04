@@ -11,6 +11,7 @@ import {
 import type { LessonNote } from '~mdDashboard/redux/RTKQuery/types';
 import { formatVideoTimestamp } from '@/utils/time';
 import './styles.scss';
+import { tNow } from '@/i18n';
 
 type Group = {
   subLessonId: string;
@@ -22,7 +23,7 @@ type Group = {
 
 const subInfo = (n: LessonNote) =>
   typeof n.subLessonId === 'string'
-    ? { _id: n.subLessonId, title: 'Bài học', type: '' }
+    ? { _id: n.subLessonId, title: tNow('misc.baiHoc'), type: '' }
     : n.subLessonId;
 
 const MyNotesPage: React.FC = () => {
@@ -56,7 +57,7 @@ const MyNotesPage: React.FC = () => {
         `/dashboard/home/lesson/moduleDetail?lessonId=${g.lessonId}&subLessonId=${g.subLessonId}`,
       );
     } else {
-      messageApi.info('Không xác định được khoá học của bài này.');
+      messageApi.info(tNow('misc.khongXacDinhDuocKhoa'));
     }
   };
 
@@ -67,7 +68,7 @@ const MyNotesPage: React.FC = () => {
         subLessonId: subInfo(n)._id,
       }).unwrap();
     } catch {
-      messageApi.error('Không xoá được ghi chú');
+      messageApi.error(tNow('misc.khongXoaDuocGhiChu'));
     }
   };
 
@@ -81,13 +82,11 @@ const MyNotesPage: React.FC = () => {
 
   return (
     <div className="my-notes-page">
-      <h1 className="my-notes-heading">Ghi chú của tôi</h1>
-      <p className="my-notes-sub">
-        Tất cả ghi chú bạn đã tạo trong các bài học.
-      </p>
+      <h1 className="my-notes-heading">{tNow('misc.ghiChuCuaToi')}</h1>
+      <p className="my-notes-sub">{tNow('misc.tatCaGhiChuBan')}</p>
 
       {groups.length === 0 ? (
-        <Empty description="Bạn chưa có ghi chú nào." />
+        <Empty description={tNow('misc.banChuaCoGhiChu')} />
       ) : (
         <div className="my-notes-groups">
           {groups.map(g => (
@@ -98,7 +97,7 @@ const MyNotesPage: React.FC = () => {
                   type="button"
                   className="my-notes-open-link"
                   onClick={() => openLesson(g)}>
-                  Mở bài học →
+                  {tNow('misc.moBaiHoc')}
                 </button>
               </div>
               <div className="my-notes-items">
@@ -112,9 +111,9 @@ const MyNotesPage: React.FC = () => {
                     )}
                     <span className="my-notes-content">{n.content}</span>
                     <Popconfirm
-                      title="Xoá ghi chú này?"
-                      okText="Xoá"
-                      cancelText="Huỷ"
+                      title={tNow('misc.xoaGhiChuNay')}
+                      okText={tNow('misc.xoa')}
+                      cancelText={tNow('misc.huy')}
                       onConfirm={() => handleDelete(n)}>
                       <DeleteOutlined className="my-notes-del" />
                     </Popconfirm>

@@ -4,17 +4,43 @@ import { Form, Input, Modal, Select, Upload, UploadFile } from 'antd';
 import { useAppSelector } from '@redux';
 import { adminQuery } from '~mdAdmin/redux';
 import api from '@services/api';
+import { tNow } from '@/i18n';
 
 const { TextArea } = Input;
 const MAX_WORDS = 200;
 const MAX_IMAGES = 5;
 
 const CATEGORY_OPTIONS = [
-  { value: 'content', label: 'Nội dung' },
-  { value: 'bug', label: 'Lỗi hệ thống' },
-  { value: 'suggestion', label: 'Đề xuất' },
-  { value: 'grading', label: 'Chấm điểm' },
-  { value: 'other', label: 'Khác' },
+  {
+    value: 'content',
+    get label() {
+      return tNow('comp.noiDung');
+    },
+  },
+  {
+    value: 'bug',
+    get label() {
+      return tNow('comp.loiHeThong');
+    },
+  },
+  {
+    value: 'suggestion',
+    get label() {
+      return tNow('comp.deXuat');
+    },
+  },
+  {
+    value: 'grading',
+    get label() {
+      return tNow('comp.chamDiem');
+    },
+  },
+  {
+    value: 'other',
+    get label() {
+      return tNow('comp.khac');
+    },
+  },
 ];
 
 type FeedbackFormValues = {
@@ -87,63 +113,73 @@ const FeedbackFormModal: React.FC<FeedbackFormModalProps> = ({
 
   return (
     <Modal
-      title="Gửi phản hồi"
+      title={tNow('comp.guiPhanHoi')}
       open={open}
       onCancel={() => onOpenChange(false)}
       onOk={() => form.submit()}
       confirmLoading={submitting}
-      okText="Gửi"
-      cancelText="Hủy">
+      okText={tNow('comp.gui')}
+      cancelText={tNow('comp.huy')}>
       <Form<FeedbackFormValues>
         form={form}
         layout="vertical"
         onFinish={handleSubmit}>
         <Form.Item
-          label="Họ và tên"
+          label={tNow('comp.hoVaTen')}
           name="fullName"
-          rules={[{ required: true, message: 'Vui lòng nhập họ và tên' }]}>
-          <Input placeholder="Nhập họ và tên" />
+          rules={[{ required: true, message: tNow('comp.vuiLongNhapHoVa') }]}>
+          <Input placeholder={tNow('comp.nhapHoVaTen')} />
         </Form.Item>
 
         <Form.Item
           label="Email"
           name="email"
           rules={[
-            { required: true, message: 'Vui lòng nhập email' },
-            { type: 'email', message: 'Email không đúng định dạng' },
+            { required: true, message: tNow('comp.vuiLongNhapEmail') },
+            { type: 'email', message: tNow('comp.emailKhongDungDinhDang') },
           ]}>
-          <Input placeholder="Nhập email" />
+          <Input placeholder={tNow('comp.nhapEmail')} />
         </Form.Item>
 
         <Form.Item
-          label="Loại phản hồi"
+          label={tNow('comp.loaiPhanHoi')}
           name="category"
-          rules={[{ required: true, message: 'Vui lòng chọn loại phản hồi' }]}>
-          <Select options={CATEGORY_OPTIONS} placeholder="Chọn loại phản hồi" />
+          rules={[
+            { required: true, message: tNow('comp.vuiLongChonLoaiPhan') },
+          ]}>
+          <Select
+            options={CATEGORY_OPTIONS}
+            placeholder={tNow('comp.chonLoaiPhanHoi')}
+          />
         </Form.Item>
 
         <Form.Item
-          label={`Nội dung phản hồi (${wordCount}/${MAX_WORDS} từ)`}
+          label={tNow('comp.noiDungPhanHoiTu', {
+            p0: wordCount,
+            p1: MAX_WORDS,
+          })}
           name="content"
           rules={[
-            { required: true, message: 'Vui lòng nhập nội dung phản hồi' },
+            { required: true, message: tNow('comp.vuiLongNhapNoiDung') },
             {
               validator: (_, value: string) =>
                 countWords(value || '') > MAX_WORDS
                   ? Promise.reject(
-                      new Error(`Nội dung không được vượt quá ${MAX_WORDS} từ`),
+                      new Error(
+                        tNow('comp.noiDungKhongDuocVuot', { p0: MAX_WORDS }),
+                      ),
                     )
                   : Promise.resolve(),
             },
           ]}>
           <TextArea
             rows={4}
-            placeholder="Chia sẻ góp ý hoặc báo lỗi bạn gặp phải..."
+            placeholder={tNow('comp.chiaSeGopYHoac')}
             onChange={e => setWordCount(countWords(e.target.value))}
           />
         </Form.Item>
 
-        <Form.Item label="Hình ảnh đính kèm (tối đa 5 ảnh)">
+        <Form.Item label={tNow('comp.hinhAnhDinhKemToi')}>
           <Upload
             listType="picture-card"
             multiple
@@ -156,7 +192,9 @@ const FeedbackFormModal: React.FC<FeedbackFormModalProps> = ({
                 : undefined
             }
             onChange={({ fileList: newFileList }) => setFileList(newFileList)}>
-            {fileList.length >= MAX_IMAGES ? null : <div>+ Tải ảnh</div>}
+            {fileList.length >= MAX_IMAGES ? null : (
+              <div>{tNow('comp.taiAnh')}</div>
+            )}
           </Upload>
         </Form.Item>
       </Form>

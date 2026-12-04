@@ -1,9 +1,10 @@
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/vi';
+import { tNow } from '@/i18n';
 
+// Locale dayjs do LangProvider đặt theo ngôn ngữ đang chọn.
 dayjs.extend(relativeTime);
-dayjs.locale('vi');
 
 // "Học cách đây 5 phút" - dùng cho danh sách "Khóa học của tôi".
 export const formatRelativeTime = (dateString: string): string => {
@@ -28,8 +29,8 @@ export const convertDurationToTime = (
       : `${formattedMinutes}m`;
   } else {
     return hours > 0
-      ? `${hours} giờ ${formattedMinutes} phút`
-      : `${formattedMinutes} phút`;
+      ? tNow('common.hoursMinutes', { h: hours, m: formattedMinutes })
+      : tNow('common.minutes', { m: formattedMinutes });
   }
 };
 

@@ -7,6 +7,7 @@ import AppButton from '@components/AppButton';
 import { dashboardQuery } from '~mdDashboard/redux';
 import type { PlayQuizSummary } from '~mdDashboard/redux/RTKQuery/types';
 import styles from './styles';
+import { tNow } from '@/i18n';
 
 // Các bài tập trắc nghiệm (admin tạo ở "Ngân Hàng Câu Hỏi / Bài tập") gắn với
 // bài học đang xem. Không có bài nào thì không hiện gì.
@@ -24,23 +25,35 @@ export const QuizSummaryItems: React.FC<{ quizzes: PlayQuizSummary[] }> = ({
             <View style={styles.info}>
               <Text style={styles.title}>{q.title}</Text>
               <Text style={styles.meta}>
-                {q.questionCount} câu
-                {q.timeLimitMinutes ? ` · ${q.timeLimitMinutes} phút` : ''} ·
-                đạt từ {q.passThresholdPercent}%
-                {left !== null ? ` · còn ${Math.max(left, 0)} lượt` : ''}
+                {q.questionCount} {tNow('study.cau2')}
+                {q.timeLimitMinutes
+                  ? tNow('study.phut', { p0: q.timeLimitMinutes })
+                  : ''}{' '}
+                {tNow('study.datTu')} {q.passThresholdPercent}%
+                {left !== null
+                  ? tNow('study.conLuot', { p0: Math.max(left, 0) })
+                  : ''}
               </Text>
             </View>
             {q.passed ? (
-              <Tag color="green">Đã đạt {q.bestPercent}%</Tag>
+              <Tag color="green">
+                {tNow('study.daDat')} {q.bestPercent}%
+              </Tag>
             ) : q.bestPercent !== null ? (
-              <Tag color="orange">Cao nhất {q.bestPercent}%</Tag>
+              <Tag color="orange">
+                {tNow('study.caoNhat')} {q.bestPercent}%
+              </Tag>
             ) : null}
             <AppButton
               type="primary"
               style={styles.button}
               disabled={exhausted}
               onClick={() => router.push(`/dashboard/quiz/${q._id}`)}>
-              {exhausted ? 'Hết lượt' : q.attemptsUsed ? 'Làm lại' : 'Làm bài'}
+              {exhausted
+                ? tNow('study.hetLuot')
+                : q.attemptsUsed
+                  ? tNow('study.lamLai')
+                  : tNow('study.lamBai')}
             </AppButton>
           </View>
         );
@@ -59,7 +72,7 @@ const LibraryQuizList: React.FC<{ libraryId?: string }> = ({ libraryId }) => {
   return (
     <View style={styles.wrap}>
       <Text role="heading" aria-level={2} style={styles.heading}>
-        Bài tập trắc nghiệm
+        {tNow('study.baiTapTracNghiem')}
       </Text>
       <QuizSummaryItems quizzes={data} />
     </View>

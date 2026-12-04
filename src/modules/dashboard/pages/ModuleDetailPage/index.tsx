@@ -27,6 +27,7 @@ import LessonNotesPanel from '~mdDashboard/components/LessonNotesPanel';
 import { isTaskAccessible as checkTaskAccessible } from '~mdDashboard/utils/isTaskAccessible';
 import { getLessonContentItems } from '~mdDashboard/utils/getLessonContentItems';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { tNow } from '@/i18n';
 
 const ModuleDetailPage = () => {
   const router = useRouter();
@@ -341,14 +342,14 @@ const ModuleDetailPage = () => {
         userName: userProfile?.fullName,
         selectedAnswers,
       }).unwrap();
-      if (res.isPass) messageApi.success('Chính xác! Đã nộp bài');
-      else messageApi.warning('Đã nộp bài');
+      if (res.isPass) messageApi.success(tNow('learn.chinhXacDaNopBai'));
+      else messageApi.warning(tNow('learn.daNopBai'));
       router.push(
         `/dashboard/quiz-result/${res._id}?lessonId=${lessonId}&subLessonId=${selectedLibrary._id}`,
       );
     } catch (error) {
       console.error('Lỗi khi nộp bài:', error);
-      messageApi.error('Nộp bài thất bại, vui lòng thử lại');
+      messageApi.error(tNow('learn.nopBaiThatBaiVui'));
     }
   };
   const handlePauseVideo = () => {
@@ -383,23 +384,23 @@ const ModuleDetailPage = () => {
           {isLessonError ? (
             <>
               <Text style={styles.errorText}>
-                Không tải được nội dung khóa học.
+                {tNow('learn.khongTaiDuocNoiDung')}
               </Text>
               <Button type="primary" onClick={() => refetchLesson()}>
-                Thử lại
+                {tNow('learn.thuLai')}
               </Button>
             </>
           ) : (
             <>
               <Text style={styles.emptyText}>
-                Không tìm thấy bài học yêu cầu.
+                {tNow('learn.khongTimThayBaiHoc')}
               </Text>
               {!!lessonId && (
                 <Button
                   onClick={() =>
                     router.push(`/dashboard/home/lesson/${lessonId}`)
                   }>
-                  Quay lại chi tiết khóa học
+                  {tNow('learn.quayLaiChiTietKhoa')}
                 </Button>
               )}
             </>
@@ -477,7 +478,7 @@ const ModuleDetailPage = () => {
       style={styles.backBar}
       onClick={() => router.push(`/dashboard/home/lesson/${lessonId}`)}>
       <LeftOutlined style={styles.backBarIcon} />
-      <Text style={styles.backBarText}>Quay lại chi tiết khóa học</Text>
+      <Text style={styles.backBarText}>{tNow('learn.quayLaiChiTietKhoa')}</Text>
     </button>
   ) : null;
 
@@ -538,7 +539,7 @@ const ModuleDetailPage = () => {
                 items={[
                   {
                     key: 'my-notes',
-                    label: 'Ghi chú của tôi',
+                    label: tNow('learn.ghiChuCuaToi'),
                     children: (
                       <LessonNotesPanel
                         subLessonId={selectedLibrary._id}
@@ -564,9 +565,12 @@ const ModuleDetailPage = () => {
               <View style={styles.layoutTitleContainer}>
                 {currentContentIndex >= 0 && (
                   <Text style={styles.contentMetaText}>
-                    Bài {currentContentIndex + 1}/{totalContentCount}
-                    {!!durationMinutes && ` · ${durationMinutes} phút`}
-                    {!!watchedMinutes && ` · đã xem ${watchedMinutes} phút`}
+                    {tNow('learn.bai')} {currentContentIndex + 1}/
+                    {totalContentCount}
+                    {!!durationMinutes &&
+                      tNow('learn.phut', { p0: durationMinutes })}
+                    {!!watchedMinutes &&
+                      tNow('learn.daXemPhut', { p0: watchedMinutes })}
                   </Text>
                 )}
                 <View style={titleRowStyle}>
@@ -598,7 +602,7 @@ const ModuleDetailPage = () => {
                     items={[
                       {
                         key: 'note',
-                        label: 'Ghi chú bài học',
+                        label: tNow('learn.ghiChuBaiHoc'),
                         children: selectedLibrary.note ? (
                           <View style={styles.noteCallout}>
                             <Text style={styles.noteBoxText}>
@@ -607,13 +611,15 @@ const ModuleDetailPage = () => {
                           </View>
                         ) : (
                           <Text style={styles.tabEmptyText}>
-                            Bài học này chưa có ghi chú.
+                            {tNow('learn.baiHocNayChuaCo')}
                           </Text>
                         ),
                       },
                       {
                         key: 'documents',
-                        label: `Tài liệu (${moduleDocuments.length})`,
+                        label: tNow('learn.taiLieu', {
+                          p0: moduleDocuments.length,
+                        }),
                         children:
                           moduleDocuments.length > 0 ? (
                             <View style={styles.documentList}>
@@ -638,20 +644,22 @@ const ModuleDetailPage = () => {
                                     {doc.title}
                                   </Text>
                                   <Text style={styles.documentKind}>
-                                    {doc.type === 'PDF' ? 'PDF' : 'Hình ảnh'}
+                                    {doc.type === 'PDF'
+                                      ? 'PDF'
+                                      : tNow('learn.hinhAnh')}
                                   </Text>
                                 </button>
                               ))}
                             </View>
                           ) : (
                             <Text style={styles.tabEmptyText}>
-                              Bài học này chưa có tài liệu đính kèm.
+                              {tNow('learn.baiHocNayChuaCo2')}
                             </Text>
                           ),
                       },
                       {
                         key: 'discussion',
-                        label: `Thảo luận (${commentCount})`,
+                        label: tNow('learn.thaoLuan', { p0: commentCount }),
                         // Mount sẵn để CommentSection kịp báo số bình luận
                         // cho nhãn tab kể cả khi chưa mở tab.
                         forceRender: true,
@@ -667,7 +675,7 @@ const ModuleDetailPage = () => {
                       },
                       {
                         key: 'my-notes',
-                        label: 'Ghi chú của tôi',
+                        label: tNow('learn.ghiChuCuaToi'),
                         children: (
                           <LessonNotesPanel
                             subLessonId={selectedLibrary._id}
@@ -699,8 +707,13 @@ const ModuleDetailPage = () => {
                       }}>
                       <Text style={styles.navTextBack} numberOfLines={1}>
                         {currentContentIndex > 0
-                          ? `← Bài ${currentContentIndex}: ${currentContentSeq[currentContentIndex - 1]?.data?.title || ''}`
-                          : '← Bài trước'}
+                          ? tNow('learn.bai2', {
+                              p0: currentContentIndex,
+                              p1:
+                                currentContentSeq[currentContentIndex - 1]?.data
+                                  ?.title || '',
+                            })
+                          : tNow('learn.baiTruoc')}
                       </Text>
                     </button>
                     <button
@@ -721,8 +734,13 @@ const ModuleDetailPage = () => {
                       <Text style={styles.navTextForward} numberOfLines={1}>
                         {currentContentIndex >= 0 &&
                         currentContentIndex < totalContentCount - 1
-                          ? `Bài ${currentContentIndex + 2}: ${currentContentSeq[currentContentIndex + 1]?.data?.title || ''} →`
-                          : 'Bài tiếp theo →'}
+                          ? tNow('learn.bai3', {
+                              p0: currentContentIndex + 2,
+                              p1:
+                                currentContentSeq[currentContentIndex + 1]?.data
+                                  ?.title || '',
+                            })
+                          : tNow('learn.baiTiepTheo')}
                       </Text>
                     </button>
                   </View>
