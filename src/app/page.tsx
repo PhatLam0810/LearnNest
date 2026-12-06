@@ -90,7 +90,9 @@ export default async function HomePage() {
 
         <SubjectChapters lang={lang} />
 
-        <section className="landing__block" aria-labelledby="pt-h">
+        <section
+          className="landing__block landing__block--tint"
+          aria-labelledby="pt-h">
           <div className="landing__container">
             <div className="landing__block-head">
               <h2 id="pt-h">
