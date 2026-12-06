@@ -7,6 +7,7 @@ import { Text, View } from 'react-native-web';
 import AppButton from '@components/AppButton';
 import PremiumStatusCard from '@components/PremiumStatusCard';
 import PremiumCheckoutModal from '@components/PremiumCheckoutModal';
+import { PREMIUM_SALES_OPEN } from '@/modules/premium/sales';
 import {
   BarChartOutlined,
   DownloadOutlined,
@@ -271,12 +272,15 @@ const PremiumContent: React.FC = () => {
                     {tNow('page.thangDung')} {plan.days} {tNow('page.ngay')}
                   </Text>
                 </View>
-                <AppButton
-                  type="primary"
-                  disabled={locked}
-                  onClick={() => setCheckoutPlan(plan)}>
-                  {locked ? tNow('page.dangSuDung') : buyLabel}
-                </AppButton>
+                {/* Tạm ngừng thanh toán: ẩn nút mua (xem PREMIUM_SALES_OPEN) */}
+                {PREMIUM_SALES_OPEN && (
+                  <AppButton
+                    type="primary"
+                    disabled={locked}
+                    onClick={() => setCheckoutPlan(plan)}>
+                    {locked ? tNow('page.dangSuDung') : buyLabel}
+                  </AppButton>
+                )}
                 <View style={styles.planDivider} />
                 <Text style={styles.planListTitle}>
                   {tNow('page.moiQuyenLoiGom')}
